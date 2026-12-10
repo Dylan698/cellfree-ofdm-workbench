@@ -1,0 +1,3082 @@
+{
+  "schema_version": 1,
+  "config": {
+    "n_aps": 16,
+    "n_ues": 8,
+    "serving_aps": 4,
+    "n_slots": 160,
+    "n_rbs": 6,
+    "max_users_per_rb": 3,
+    "pilot_count": 8,
+    "pilot_snr_db": 12.0,
+    "arrival_rate": 0.45,
+    "scheduler": "round_robin",
+    "power_policy": "equal",
+    "seed": 2026,
+    "queue_capacity": 32,
+    "max_attempts": 4,
+    "trace_limit": 100,
+    "area_side_m": null
+  },
+  "seeds": {
+    "topology": 479243620,
+    "channel": 454024514,
+    "arrivals": 1818751028,
+    "decoding": 2288458700
+  },
+  "summary": {
+    "throughput_mbps": 0.3792,
+    "p5_user_mbps": 0.015479999999999999,
+    "p95_delay_ms": 17.0,
+    "drop_rate": 0.1013745704467354,
+    "pending_packets": 49,
+    "mean_queue_packets": 3.30390625,
+    "mean_sinr_db": 8.703770419096626,
+    "csi_nmse": 0.003260018019947696,
+    "mean_tx_power": 1.0,
+    "arrived_packets": 582,
+    "delivered_packets": 474,
+    "dropped_packets": 59,
+    "queue_overflows": 3,
+    "exhausted_retries": 56,
+    "attempts": 804,
+    "retransmissions": 273,
+    "runtime_seconds": null,
+    "peak_rss_mb": null,
+    "decision_p50_ms": null,
+    "decision_p95_ms": null,
+    "decision_p99_ms": null
+  },
+  "topology": {
+    "area_side_m": 500.0,
+    "ap_xy": [
+      [
+        209.71837022753675,
+        203.33351093081166
+      ],
+      [
+        147.98526906003028,
+        249.44792563642852
+      ],
+      [
+        15.466971637246251,
+        216.1103534568644
+      ],
+      [
+        417.5709095400093,
+        355.42968383175264
+      ],
+      [
+        322.4279792494298,
+        360.63831810936273
+      ],
+      [
+        492.62829379466564,
+        24.451815975287726
+      ],
+      [
+        182.49701817619436,
+        482.40368756368844
+      ],
+      [
+        203.67877381607076,
+        136.32020268430384
+      ],
+      [
+        331.68347544148526,
+        329.92785693918046
+      ],
+      [
+        81.58873906477865,
+        131.50223659064224
+      ],
+      [
+        151.0289511879916,
+        36.43319048393367
+      ],
+      [
+        250.4031701931706,
+        464.1303003892199
+      ],
+      [
+        452.38563080642456,
+        17.401473447309467
+      ],
+      [
+        177.54035680804918,
+        461.90070998552545
+      ],
+      [
+        451.4106655326512,
+        172.36697621554026
+      ],
+      [
+        267.1560575230474,
+        33.5477164994496
+      ]
+    ],
+    "ue_xy": [
+      [
+        340.2567497206682,
+        207.75872773980197
+      ],
+      [
+        446.17776934685276,
+        409.96321832123584
+      ],
+      [
+        63.174127219849055,
+        105.1269892582587
+      ],
+      [
+        235.07104648340194,
+        202.26121990145663
+      ],
+      [
+        201.65857081438955,
+        478.497386902735
+      ],
+      [
+        325.48942270183426,
+        10.578452811358552
+      ],
+      [
+        353.7909001256857,
+        331.2504709209143
+      ],
+      [
+        250.82036756751236,
+        127.65605190067863
+      ]
+    ],
+    "association": [
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1
+      ]
+    ]
+  },
+  "slots": [
+    {
+      "slot": 0,
+      "arrivals": 2,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 0,
+      "attempts": 2
+    },
+    {
+      "slot": 1,
+      "arrivals": 3,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 0,
+      "attempts": 3
+    },
+    {
+      "slot": 2,
+      "arrivals": 3,
+      "delivered": 0,
+      "dropped": 0,
+      "queued": 3,
+      "attempts": 3
+    },
+    {
+      "slot": 3,
+      "arrivals": 2,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 2,
+      "attempts": 4
+    },
+    {
+      "slot": 4,
+      "arrivals": 2,
+      "delivered": 1,
+      "dropped": 0,
+      "queued": 3,
+      "attempts": 2
+    },
+    {
+      "slot": 5,
+      "arrivals": 8,
+      "delivered": 2,
+      "dropped": 1,
+      "queued": 8,
+      "attempts": 4
+    },
+    {
+      "slot": 6,
+      "arrivals": 2,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 7,
+      "attempts": 5
+    },
+    {
+      "slot": 7,
+      "arrivals": 3,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 6,
+      "attempts": 5
+    },
+    {
+      "slot": 8,
+      "arrivals": 2,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 5,
+      "attempts": 5
+    },
+    {
+      "slot": 9,
+      "arrivals": 2,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 5,
+      "attempts": 4
+    },
+    {
+      "slot": 10,
+      "arrivals": 3,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 6,
+      "attempts": 5
+    },
+    {
+      "slot": 11,
+      "arrivals": 4,
+      "delivered": 4,
+      "dropped": 1,
+      "queued": 5,
+      "attempts": 5
+    },
+    {
+      "slot": 12,
+      "arrivals": 7,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 10,
+      "attempts": 6
+    },
+    {
+      "slot": 13,
+      "arrivals": 8,
+      "delivered": 7,
+      "dropped": 0,
+      "queued": 11,
+      "attempts": 7
+    },
+    {
+      "slot": 14,
+      "arrivals": 5,
+      "delivered": 6,
+      "dropped": 0,
+      "queued": 10,
+      "attempts": 7
+    },
+    {
+      "slot": 15,
+      "arrivals": 4,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 12,
+      "attempts": 6
+    },
+    {
+      "slot": 16,
+      "arrivals": 6,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 14,
+      "attempts": 6
+    },
+    {
+      "slot": 17,
+      "arrivals": 5,
+      "delivered": 5,
+      "dropped": 1,
+      "queued": 13,
+      "attempts": 7
+    },
+    {
+      "slot": 18,
+      "arrivals": 8,
+      "delivered": 5,
+      "dropped": 0,
+      "queued": 16,
+      "attempts": 7
+    },
+    {
+      "slot": 19,
+      "arrivals": 4,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 18,
+      "attempts": 5
+    },
+    {
+      "slot": 20,
+      "arrivals": 4,
+      "delivered": 6,
+      "dropped": 0,
+      "queued": 16,
+      "attempts": 8
+    },
+    {
+      "slot": 21,
+      "arrivals": 1,
+      "delivered": 2,
+      "dropped": 1,
+      "queued": 14,
+      "attempts": 4
+    },
+    {
+      "slot": 22,
+      "arrivals": 11,
+      "delivered": 5,
+      "dropped": 1,
+      "queued": 19,
+      "attempts": 7
+    },
+    {
+      "slot": 23,
+      "arrivals": 2,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 18,
+      "attempts": 7
+    },
+    {
+      "slot": 24,
+      "arrivals": 1,
+      "delivered": 5,
+      "dropped": 0,
+      "queued": 14,
+      "attempts": 6
+    },
+    {
+      "slot": 25,
+      "arrivals": 2,
+      "delivered": 4,
+      "dropped": 1,
+      "queued": 11,
+      "attempts": 5
+    },
+    {
+      "slot": 26,
+      "arrivals": 3,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 10,
+      "attempts": 6
+    },
+    {
+      "slot": 27,
+      "arrivals": 4,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 11,
+      "attempts": 5
+    },
+    {
+      "slot": 28,
+      "arrivals": 2,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 10,
+      "attempts": 5
+    },
+    {
+      "slot": 29,
+      "arrivals": 0,
+      "delivered": 1,
+      "dropped": 1,
+      "queued": 8,
+      "attempts": 2
+    },
+    {
+      "slot": 30,
+      "arrivals": 3,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 9,
+      "attempts": 4
+    },
+    {
+      "slot": 31,
+      "arrivals": 2,
+      "delivered": 1,
+      "dropped": 0,
+      "queued": 10,
+      "attempts": 3
+    },
+    {
+      "slot": 32,
+      "arrivals": 8,
+      "delivered": 6,
+      "dropped": 0,
+      "queued": 12,
+      "attempts": 8
+    },
+    {
+      "slot": 33,
+      "arrivals": 3,
+      "delivered": 3,
+      "dropped": 2,
+      "queued": 10,
+      "attempts": 5
+    },
+    {
+      "slot": 34,
+      "arrivals": 1,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 9,
+      "attempts": 4
+    },
+    {
+      "slot": 35,
+      "arrivals": 4,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 11,
+      "attempts": 4
+    },
+    {
+      "slot": 36,
+      "arrivals": 4,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 13,
+      "attempts": 4
+    },
+    {
+      "slot": 37,
+      "arrivals": 8,
+      "delivered": 6,
+      "dropped": 1,
+      "queued": 14,
+      "attempts": 7
+    },
+    {
+      "slot": 38,
+      "arrivals": 5,
+      "delivered": 6,
+      "dropped": 0,
+      "queued": 13,
+      "attempts": 7
+    },
+    {
+      "slot": 39,
+      "arrivals": 4,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 13,
+      "attempts": 7
+    },
+    {
+      "slot": 40,
+      "arrivals": 1,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 11,
+      "attempts": 4
+    },
+    {
+      "slot": 41,
+      "arrivals": 3,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 11,
+      "attempts": 5
+    },
+    {
+      "slot": 42,
+      "arrivals": 4,
+      "delivered": 2,
+      "dropped": 1,
+      "queued": 12,
+      "attempts": 4
+    },
+    {
+      "slot": 43,
+      "arrivals": 4,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 13,
+      "attempts": 5
+    },
+    {
+      "slot": 44,
+      "arrivals": 3,
+      "delivered": 3,
+      "dropped": 1,
+      "queued": 12,
+      "attempts": 5
+    },
+    {
+      "slot": 45,
+      "arrivals": 3,
+      "delivered": 5,
+      "dropped": 0,
+      "queued": 10,
+      "attempts": 6
+    },
+    {
+      "slot": 46,
+      "arrivals": 4,
+      "delivered": 3,
+      "dropped": 1,
+      "queued": 10,
+      "attempts": 5
+    },
+    {
+      "slot": 47,
+      "arrivals": 6,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 14,
+      "attempts": 5
+    },
+    {
+      "slot": 48,
+      "arrivals": 3,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 15,
+      "attempts": 5
+    },
+    {
+      "slot": 49,
+      "arrivals": 2,
+      "delivered": 2,
+      "dropped": 1,
+      "queued": 14,
+      "attempts": 5
+    },
+    {
+      "slot": 50,
+      "arrivals": 1,
+      "delivered": 1,
+      "dropped": 2,
+      "queued": 12,
+      "attempts": 3
+    },
+    {
+      "slot": 51,
+      "arrivals": 4,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 14,
+      "attempts": 5
+    },
+    {
+      "slot": 52,
+      "arrivals": 1,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 13,
+      "attempts": 4
+    },
+    {
+      "slot": 53,
+      "arrivals": 1,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 10,
+      "attempts": 5
+    },
+    {
+      "slot": 54,
+      "arrivals": 8,
+      "delivered": 4,
+      "dropped": 1,
+      "queued": 13,
+      "attempts": 6
+    },
+    {
+      "slot": 55,
+      "arrivals": 3,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 12,
+      "attempts": 6
+    },
+    {
+      "slot": 56,
+      "arrivals": 3,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 13,
+      "attempts": 5
+    },
+    {
+      "slot": 57,
+      "arrivals": 6,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 16,
+      "attempts": 5
+    },
+    {
+      "slot": 58,
+      "arrivals": 5,
+      "delivered": 3,
+      "dropped": 1,
+      "queued": 17,
+      "attempts": 5
+    },
+    {
+      "slot": 59,
+      "arrivals": 6,
+      "delivered": 4,
+      "dropped": 1,
+      "queued": 18,
+      "attempts": 6
+    },
+    {
+      "slot": 60,
+      "arrivals": 8,
+      "delivered": 5,
+      "dropped": 0,
+      "queued": 21,
+      "attempts": 7
+    },
+    {
+      "slot": 61,
+      "arrivals": 4,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 21,
+      "attempts": 5
+    },
+    {
+      "slot": 62,
+      "arrivals": 1,
+      "delivered": 3,
+      "dropped": 1,
+      "queued": 18,
+      "attempts": 5
+    },
+    {
+      "slot": 63,
+      "arrivals": 4,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 18,
+      "attempts": 7
+    },
+    {
+      "slot": 64,
+      "arrivals": 2,
+      "delivered": 1,
+      "dropped": 0,
+      "queued": 19,
+      "attempts": 4
+    },
+    {
+      "slot": 65,
+      "arrivals": 4,
+      "delivered": 4,
+      "dropped": 1,
+      "queued": 18,
+      "attempts": 5
+    },
+    {
+      "slot": 66,
+      "arrivals": 5,
+      "delivered": 6,
+      "dropped": 0,
+      "queued": 17,
+      "attempts": 7
+    },
+    {
+      "slot": 67,
+      "arrivals": 8,
+      "delivered": 5,
+      "dropped": 0,
+      "queued": 20,
+      "attempts": 7
+    },
+    {
+      "slot": 68,
+      "arrivals": 3,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 20,
+      "attempts": 6
+    },
+    {
+      "slot": 69,
+      "arrivals": 6,
+      "delivered": 4,
+      "dropped": 1,
+      "queued": 21,
+      "attempts": 7
+    },
+    {
+      "slot": 70,
+      "arrivals": 4,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 21,
+      "attempts": 6
+    },
+    {
+      "slot": 71,
+      "arrivals": 6,
+      "delivered": 2,
+      "dropped": 1,
+      "queued": 24,
+      "attempts": 5
+    },
+    {
+      "slot": 72,
+      "arrivals": 3,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 24,
+      "attempts": 5
+    },
+    {
+      "slot": 73,
+      "arrivals": 3,
+      "delivered": 4,
+      "dropped": 1,
+      "queued": 22,
+      "attempts": 5
+    },
+    {
+      "slot": 74,
+      "arrivals": 4,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 23,
+      "attempts": 5
+    },
+    {
+      "slot": 75,
+      "arrivals": 3,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 22,
+      "attempts": 5
+    },
+    {
+      "slot": 76,
+      "arrivals": 2,
+      "delivered": 0,
+      "dropped": 0,
+      "queued": 24,
+      "attempts": 4
+    },
+    {
+      "slot": 77,
+      "arrivals": 4,
+      "delivered": 4,
+      "dropped": 1,
+      "queued": 23,
+      "attempts": 7
+    },
+    {
+      "slot": 78,
+      "arrivals": 1,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 22,
+      "attempts": 4
+    },
+    {
+      "slot": 79,
+      "arrivals": 6,
+      "delivered": 3,
+      "dropped": 1,
+      "queued": 24,
+      "attempts": 5
+    },
+    {
+      "slot": 80,
+      "arrivals": 2,
+      "delivered": 1,
+      "dropped": 0,
+      "queued": 25,
+      "attempts": 3
+    },
+    {
+      "slot": 81,
+      "arrivals": 1,
+      "delivered": 0,
+      "dropped": 1,
+      "queued": 25,
+      "attempts": 3
+    },
+    {
+      "slot": 82,
+      "arrivals": 3,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 24,
+      "attempts": 5
+    },
+    {
+      "slot": 83,
+      "arrivals": 6,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 26,
+      "attempts": 6
+    },
+    {
+      "slot": 84,
+      "arrivals": 6,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 30,
+      "attempts": 5
+    },
+    {
+      "slot": 85,
+      "arrivals": 2,
+      "delivered": 1,
+      "dropped": 1,
+      "queued": 30,
+      "attempts": 5
+    },
+    {
+      "slot": 86,
+      "arrivals": 3,
+      "delivered": 3,
+      "dropped": 1,
+      "queued": 29,
+      "attempts": 5
+    },
+    {
+      "slot": 87,
+      "arrivals": 2,
+      "delivered": 0,
+      "dropped": 0,
+      "queued": 31,
+      "attempts": 3
+    },
+    {
+      "slot": 88,
+      "arrivals": 2,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 31,
+      "attempts": 4
+    },
+    {
+      "slot": 89,
+      "arrivals": 2,
+      "delivered": 3,
+      "dropped": 1,
+      "queued": 29,
+      "attempts": 5
+    },
+    {
+      "slot": 90,
+      "arrivals": 5,
+      "delivered": 4,
+      "dropped": 1,
+      "queued": 29,
+      "attempts": 6
+    },
+    {
+      "slot": 91,
+      "arrivals": 3,
+      "delivered": 1,
+      "dropped": 0,
+      "queued": 31,
+      "attempts": 5
+    },
+    {
+      "slot": 92,
+      "arrivals": 6,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 33,
+      "attempts": 7
+    },
+    {
+      "slot": 93,
+      "arrivals": 3,
+      "delivered": 4,
+      "dropped": 1,
+      "queued": 31,
+      "attempts": 7
+    },
+    {
+      "slot": 94,
+      "arrivals": 4,
+      "delivered": 3,
+      "dropped": 1,
+      "queued": 31,
+      "attempts": 5
+    },
+    {
+      "slot": 95,
+      "arrivals": 6,
+      "delivered": 6,
+      "dropped": 0,
+      "queued": 31,
+      "attempts": 7
+    },
+    {
+      "slot": 96,
+      "arrivals": 5,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 32,
+      "attempts": 6
+    },
+    {
+      "slot": 97,
+      "arrivals": 3,
+      "delivered": 3,
+      "dropped": 1,
+      "queued": 31,
+      "attempts": 5
+    },
+    {
+      "slot": 98,
+      "arrivals": 3,
+      "delivered": 1,
+      "dropped": 0,
+      "queued": 33,
+      "attempts": 3
+    },
+    {
+      "slot": 99,
+      "arrivals": 5,
+      "delivered": 3,
+      "dropped": 1,
+      "queued": 34,
+      "attempts": 6
+    },
+    {
+      "slot": 100,
+      "arrivals": 1,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 33,
+      "attempts": 4
+    },
+    {
+      "slot": 101,
+      "arrivals": 2,
+      "delivered": 2,
+      "dropped": 1,
+      "queued": 32,
+      "attempts": 4
+    },
+    {
+      "slot": 102,
+      "arrivals": 1,
+      "delivered": 1,
+      "dropped": 0,
+      "queued": 32,
+      "attempts": 3
+    },
+    {
+      "slot": 103,
+      "arrivals": 3,
+      "delivered": 1,
+      "dropped": 1,
+      "queued": 33,
+      "attempts": 3
+    },
+    {
+      "slot": 104,
+      "arrivals": 4,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 34,
+      "attempts": 5
+    },
+    {
+      "slot": 105,
+      "arrivals": 3,
+      "delivered": 1,
+      "dropped": 1,
+      "queued": 35,
+      "attempts": 3
+    },
+    {
+      "slot": 106,
+      "arrivals": 5,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 38,
+      "attempts": 4
+    },
+    {
+      "slot": 107,
+      "arrivals": 4,
+      "delivered": 5,
+      "dropped": 0,
+      "queued": 37,
+      "attempts": 6
+    },
+    {
+      "slot": 108,
+      "arrivals": 4,
+      "delivered": 1,
+      "dropped": 0,
+      "queued": 40,
+      "attempts": 3
+    },
+    {
+      "slot": 109,
+      "arrivals": 4,
+      "delivered": 2,
+      "dropped": 1,
+      "queued": 41,
+      "attempts": 5
+    },
+    {
+      "slot": 110,
+      "arrivals": 1,
+      "delivered": 1,
+      "dropped": 0,
+      "queued": 41,
+      "attempts": 4
+    },
+    {
+      "slot": 111,
+      "arrivals": 4,
+      "delivered": 4,
+      "dropped": 1,
+      "queued": 40,
+      "attempts": 6
+    },
+    {
+      "slot": 112,
+      "arrivals": 2,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 39,
+      "attempts": 5
+    },
+    {
+      "slot": 113,
+      "arrivals": 4,
+      "delivered": 3,
+      "dropped": 1,
+      "queued": 39,
+      "attempts": 5
+    },
+    {
+      "slot": 114,
+      "arrivals": 7,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 43,
+      "attempts": 5
+    },
+    {
+      "slot": 115,
+      "arrivals": 2,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 41,
+      "attempts": 6
+    },
+    {
+      "slot": 116,
+      "arrivals": 4,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 43,
+      "attempts": 4
+    },
+    {
+      "slot": 117,
+      "arrivals": 4,
+      "delivered": 4,
+      "dropped": 1,
+      "queued": 42,
+      "attempts": 6
+    },
+    {
+      "slot": 118,
+      "arrivals": 7,
+      "delivered": 3,
+      "dropped": 1,
+      "queued": 45,
+      "attempts": 6
+    },
+    {
+      "slot": 119,
+      "arrivals": 3,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 45,
+      "attempts": 6
+    },
+    {
+      "slot": 120,
+      "arrivals": 5,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 46,
+      "attempts": 6
+    },
+    {
+      "slot": 121,
+      "arrivals": 3,
+      "delivered": 3,
+      "dropped": 2,
+      "queued": 44,
+      "attempts": 5
+    },
+    {
+      "slot": 122,
+      "arrivals": 1,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 41,
+      "attempts": 5
+    },
+    {
+      "slot": 123,
+      "arrivals": 0,
+      "delivered": 1,
+      "dropped": 0,
+      "queued": 40,
+      "attempts": 3
+    },
+    {
+      "slot": 124,
+      "arrivals": 3,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 41,
+      "attempts": 2
+    },
+    {
+      "slot": 125,
+      "arrivals": 3,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 42,
+      "attempts": 4
+    },
+    {
+      "slot": 126,
+      "arrivals": 3,
+      "delivered": 1,
+      "dropped": 0,
+      "queued": 44,
+      "attempts": 3
+    },
+    {
+      "slot": 127,
+      "arrivals": 2,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 44,
+      "attempts": 3
+    },
+    {
+      "slot": 128,
+      "arrivals": 3,
+      "delivered": 2,
+      "dropped": 1,
+      "queued": 44,
+      "attempts": 4
+    },
+    {
+      "slot": 129,
+      "arrivals": 4,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 45,
+      "attempts": 5
+    },
+    {
+      "slot": 130,
+      "arrivals": 3,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 45,
+      "attempts": 4
+    },
+    {
+      "slot": 131,
+      "arrivals": 6,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 48,
+      "attempts": 6
+    },
+    {
+      "slot": 132,
+      "arrivals": 1,
+      "delivered": 3,
+      "dropped": 1,
+      "queued": 45,
+      "attempts": 6
+    },
+    {
+      "slot": 133,
+      "arrivals": 0,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 43,
+      "attempts": 3
+    },
+    {
+      "slot": 134,
+      "arrivals": 3,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 42,
+      "attempts": 5
+    },
+    {
+      "slot": 135,
+      "arrivals": 2,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 41,
+      "attempts": 5
+    },
+    {
+      "slot": 136,
+      "arrivals": 3,
+      "delivered": 2,
+      "dropped": 1,
+      "queued": 41,
+      "attempts": 5
+    },
+    {
+      "slot": 137,
+      "arrivals": 6,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 43,
+      "attempts": 6
+    },
+    {
+      "slot": 138,
+      "arrivals": 1,
+      "delivered": 2,
+      "dropped": 1,
+      "queued": 41,
+      "attempts": 4
+    },
+    {
+      "slot": 139,
+      "arrivals": 7,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 46,
+      "attempts": 5
+    },
+    {
+      "slot": 140,
+      "arrivals": 1,
+      "delivered": 3,
+      "dropped": 1,
+      "queued": 43,
+      "attempts": 5
+    },
+    {
+      "slot": 141,
+      "arrivals": 1,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 42,
+      "attempts": 4
+    },
+    {
+      "slot": 142,
+      "arrivals": 3,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 42,
+      "attempts": 5
+    },
+    {
+      "slot": 143,
+      "arrivals": 4,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 44,
+      "attempts": 5
+    },
+    {
+      "slot": 144,
+      "arrivals": 8,
+      "delivered": 4,
+      "dropped": 1,
+      "queued": 47,
+      "attempts": 6
+    },
+    {
+      "slot": 145,
+      "arrivals": 3,
+      "delivered": 3,
+      "dropped": 1,
+      "queued": 46,
+      "attempts": 5
+    },
+    {
+      "slot": 146,
+      "arrivals": 1,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 43,
+      "attempts": 6
+    },
+    {
+      "slot": 147,
+      "arrivals": 6,
+      "delivered": 5,
+      "dropped": 0,
+      "queued": 44,
+      "attempts": 8
+    },
+    {
+      "slot": 148,
+      "arrivals": 1,
+      "delivered": 4,
+      "dropped": 1,
+      "queued": 40,
+      "attempts": 5
+    },
+    {
+      "slot": 149,
+      "arrivals": 3,
+      "delivered": 1,
+      "dropped": 0,
+      "queued": 42,
+      "attempts": 3
+    },
+    {
+      "slot": 150,
+      "arrivals": 6,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 44,
+      "attempts": 6
+    },
+    {
+      "slot": 151,
+      "arrivals": 5,
+      "delivered": 2,
+      "dropped": 0,
+      "queued": 47,
+      "attempts": 4
+    },
+    {
+      "slot": 152,
+      "arrivals": 2,
+      "delivered": 3,
+      "dropped": 1,
+      "queued": 45,
+      "attempts": 4
+    },
+    {
+      "slot": 153,
+      "arrivals": 5,
+      "delivered": 1,
+      "dropped": 1,
+      "queued": 48,
+      "attempts": 4
+    },
+    {
+      "slot": 154,
+      "arrivals": 2,
+      "delivered": 3,
+      "dropped": 0,
+      "queued": 47,
+      "attempts": 5
+    },
+    {
+      "slot": 155,
+      "arrivals": 6,
+      "delivered": 4,
+      "dropped": 0,
+      "queued": 49,
+      "attempts": 8
+    },
+    {
+      "slot": 156,
+      "arrivals": 6,
+      "delivered": 5,
+      "dropped": 1,
+      "queued": 49,
+      "attempts": 8
+    },
+    {
+      "slot": 157,
+      "arrivals": 5,
+      "delivered": 2,
+      "dropped": 1,
+      "queued": 51,
+      "attempts": 4
+    },
+    {
+      "slot": 158,
+      "arrivals": 4,
+      "delivered": 3,
+      "dropped": 1,
+      "queued": 51,
+      "attempts": 5
+    },
+    {
+      "slot": 159,
+      "arrivals": 3,
+      "delivered": 4,
+      "dropped": 1,
+      "queued": 49,
+      "attempts": 5
+    }
+  ],
+  "users": [
+    {
+      "ue": 0,
+      "throughput_mbps": 0.004,
+      "delivered": 5,
+      "dropped": 38,
+      "queued": 32
+    },
+    {
+      "ue": 1,
+      "throughput_mbps": 0.048,
+      "delivered": 60,
+      "dropped": 4,
+      "queued": 2
+    },
+    {
+      "ue": 2,
+      "throughput_mbps": 0.0672,
+      "delivered": 84,
+      "dropped": 0,
+      "queued": 0
+    },
+    {
+      "ue": 3,
+      "throughput_mbps": 0.0472,
+      "delivered": 59,
+      "dropped": 0,
+      "queued": 0
+    },
+    {
+      "ue": 4,
+      "throughput_mbps": 0.0624,
+      "delivered": 78,
+      "dropped": 0,
+      "queued": 0
+    },
+    {
+      "ue": 5,
+      "throughput_mbps": 0.0368,
+      "delivered": 46,
+      "dropped": 17,
+      "queued": 15
+    },
+    {
+      "ue": 6,
+      "throughput_mbps": 0.056,
+      "delivered": 70,
+      "dropped": 0,
+      "queued": 0
+    },
+    {
+      "ue": 7,
+      "throughput_mbps": 0.0576,
+      "delivered": 72,
+      "dropped": 0,
+      "queued": 0
+    }
+  ],
+  "calibration": {
+    "format_version": 1,
+    "waveform": {
+      "source": "ofdm_communication_platform/ofdm_core.py",
+      "source_sha256": "29a5d24fc1e7182006588c22e2d77fa4a3c8b553a610aebf39b16dc786c8e4b7",
+      "numpy_version": "1.26.4",
+      "channel": "AWGN with ideal synchronization and unity channel gain",
+      "sinr_definition": "QPSK symbol energy over post-combining noise energy (Es/N0)",
+      "coding": "uncoded payload plus CRC-16/CCITT-FALSE and soft-combined repetition-2",
+      "payload_bits": 128,
+      "crc_bits": 16,
+      "nfft": 64,
+      "cp_len": 16,
+      "data_subcarriers": 48,
+      "pilot_subcarriers": 4,
+      "subcarrier_spacing_hz": 15000.0,
+      "resource_bandwidth_hz": 960000.0,
+      "ofdm_symbols_per_frame": 3,
+      "frame_duration_s": 0.00025
+    },
+    "calibration_seed": 2026,
+    "validation_seed": 2027,
+    "interpolation": "linear in dB with Jeffreys-smoothed BLER and clamped endpoints",
+    "calibration": [
+      {
+        "sinr_db": -8.0,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 0,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 1.0
+      },
+      {
+        "sinr_db": -7.5,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 0,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 1.0
+      },
+      {
+        "sinr_db": -7.0,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 0,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 1.0
+      },
+      {
+        "sinr_db": -6.5,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 0,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 1.0
+      },
+      {
+        "sinr_db": -6.0,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 0,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 1.0
+      },
+      {
+        "sinr_db": -5.5,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 0,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 0.9999999999999999
+      },
+      {
+        "sinr_db": -5.0,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 0,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 0.999999999999999
+      },
+      {
+        "sinr_db": -4.5,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 1,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 0.9999999999999885
+      },
+      {
+        "sinr_db": -4.0,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 1,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 0.9999999999998678
+      },
+      {
+        "sinr_db": -3.5,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 0,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 0.9999999999985039
+      },
+      {
+        "sinr_db": -3.0,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 0,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 0.9999999999834964
+      },
+      {
+        "sinr_db": -2.5,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 0,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 0.9999999998250619
+      },
+      {
+        "sinr_db": -2.0,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 0,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 0.999999998244393
+      },
+      {
+        "sinr_db": -1.5,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 0,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 0.9999999835759843
+      },
+      {
+        "sinr_db": -1.0,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 0,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 0.9999998590173759
+      },
+      {
+        "sinr_db": -0.5,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 0,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 0.9999989070004951
+      },
+      {
+        "sinr_db": 0.0,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 0,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 0.9999924634063984
+      },
+      {
+        "sinr_db": 0.5,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 0,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 0.9999544397242853
+      },
+      {
+        "sinr_db": 1.0,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 0,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 0.9997616113650998
+      },
+      {
+        "sinr_db": 1.5,
+        "frames": 4096,
+        "frame_errors": 4093,
+        "undetected_errors": 0,
+        "observed_bler": 0.999267578125,
+        "ci95_wilson": [
+          0.9978486714629491,
+          0.9997508799051849
+        ],
+        "theoretical_awgn_bler": 0.9989317934760895
+      },
+      {
+        "sinr_db": 2.0,
+        "frames": 4096,
+        "frame_errors": 4079,
+        "undetected_errors": 0,
+        "observed_bler": 0.995849609375,
+        "ci95_wilson": [
+          0.9933629968413301,
+          0.9974070221457995
+        ],
+        "theoretical_awgn_bler": 0.9959326822049623
+      },
+      {
+        "sinr_db": 2.5,
+        "frames": 4096,
+        "frame_errors": 4043,
+        "undetected_errors": 1,
+        "observed_bler": 0.987060546875,
+        "ci95_wilson": [
+          0.983114860378963,
+          0.9900935039141554
+        ],
+        "theoretical_awgn_bler": 0.986897617208434
+      },
+      {
+        "sinr_db": 3.0,
+        "frames": 4096,
+        "frame_errors": 3945,
+        "undetected_errors": 1,
+        "observed_bler": 0.963134765625,
+        "ci95_wilson": [
+          0.9569166329042106,
+          0.9684850047218775
+        ],
+        "theoretical_awgn_bler": 0.9643056151094451
+      },
+      {
+        "sinr_db": 3.5,
+        "frames": 4096,
+        "frame_errors": 3740,
+        "undetected_errors": 0,
+        "observed_bler": 0.9130859375,
+        "ci95_wilson": [
+          0.9040670637073458,
+          0.9213307069111787
+        ],
+        "theoretical_awgn_bler": 0.9174478264844472
+      },
+      {
+        "sinr_db": 4.0,
+        "frames": 4096,
+        "frame_errors": 3433,
+        "undetected_errors": 0,
+        "observed_bler": 0.838134765625,
+        "ci95_wilson": [
+          0.8265389647215343,
+          0.849096917256395
+        ],
+        "theoretical_awgn_bler": 0.8365852656001089
+      },
+      {
+        "sinr_db": 4.5,
+        "frames": 4096,
+        "frame_errors": 2960,
+        "undetected_errors": 0,
+        "observed_bler": 0.72265625,
+        "ci95_wilson": [
+          0.7087422816956448,
+          0.736152970552638
+        ],
+        "theoretical_awgn_bler": 0.7197040905407621
+      },
+      {
+        "sinr_db": 5.0,
+        "frames": 4096,
+        "frame_errors": 2394,
+        "undetected_errors": 0,
+        "observed_bler": 0.58447265625,
+        "ci95_wilson": [
+          0.5693082597632627,
+          0.5994787547958446
+        ],
+        "theoretical_awgn_bler": 0.5768037839947855
+      },
+      {
+        "sinr_db": 5.5,
+        "frames": 4096,
+        "frame_errors": 1783,
+        "undetected_errors": 0,
+        "observed_bler": 0.435302734375,
+        "ci95_wilson": [
+          0.4201868564214247,
+          0.4505398520809931
+        ],
+        "theoretical_awgn_bler": 0.4272111572608379
+      },
+      {
+        "sinr_db": 6.0,
+        "frames": 4096,
+        "frame_errors": 1214,
+        "undetected_errors": 0,
+        "observed_bler": 0.29638671875,
+        "ci95_wilson": [
+          0.28259768596143436,
+          0.31055731362730715
+        ],
+        "theoretical_awgn_bler": 0.2913015857248338
+      },
+      {
+        "sinr_db": 6.5,
+        "frames": 4096,
+        "frame_errors": 761,
+        "undetected_errors": 0,
+        "observed_bler": 0.185791015625,
+        "ci95_wilson": [
+          0.17417635895507005,
+          0.197994485734031
+        ],
+        "theoretical_awgn_bler": 0.18267062152442612
+      },
+      {
+        "sinr_db": 7.0,
+        "frames": 4096,
+        "frame_errors": 424,
+        "undetected_errors": 0,
+        "observed_bler": 0.103515625,
+        "ci95_wilson": [
+          0.09455493861565754,
+          0.11321930518783906
+        ],
+        "theoretical_awgn_bler": 0.1053370121146477
+      },
+      {
+        "sinr_db": 7.5,
+        "frames": 4096,
+        "frame_errors": 231,
+        "undetected_errors": 0,
+        "observed_bler": 0.056396484375,
+        "ci95_wilson": [
+          0.04973859724567345,
+          0.06388566444826334
+        ],
+        "theoretical_awgn_bler": 0.05581969128531736
+      },
+      {
+        "sinr_db": 8.0,
+        "frames": 4096,
+        "frame_errors": 130,
+        "undetected_errors": 0,
+        "observed_bler": 0.03173828125,
+        "ci95_wilson": [
+          0.026793100257844867,
+          0.03756096354456061
+        ],
+        "theoretical_awgn_bler": 0.02711884187089694
+      },
+      {
+        "sinr_db": 8.5,
+        "frames": 4096,
+        "frame_errors": 55,
+        "undetected_errors": 0,
+        "observed_bler": 0.013427734375,
+        "ci95_wilson": [
+          0.010331122163193216,
+          0.017436161026689018
+        ],
+        "theoretical_awgn_bler": 0.012023573855594069
+      },
+      {
+        "sinr_db": 9.0,
+        "frames": 4096,
+        "frame_errors": 23,
+        "undetected_errors": 0,
+        "observed_bler": 0.005615234375,
+        "ci95_wilson": [
+          0.003744712895050349,
+          0.00841221056682197
+        ],
+        "theoretical_awgn_bler": 0.004830696783008175
+      },
+      {
+        "sinr_db": 9.5,
+        "frames": 4096,
+        "frame_errors": 8,
+        "undetected_errors": 0,
+        "observed_bler": 0.001953125,
+        "ci95_wilson": [
+          0.0009900179449591885,
+          0.0038495493944084797
+        ],
+        "theoretical_awgn_bler": 0.0017421718427366516
+      },
+      {
+        "sinr_db": 10.0,
+        "frames": 4096,
+        "frame_errors": 2,
+        "undetected_errors": 0,
+        "observed_bler": 0.00048828125,
+        "ci95_wilson": [
+          0.00013391454481334652,
+          0.0017787103455524616
+        ],
+        "theoretical_awgn_bler": 0.0005574292411102034
+      },
+      {
+        "sinr_db": 10.5,
+        "frames": 4096,
+        "frame_errors": 1,
+        "undetected_errors": 0,
+        "observed_bler": 0.000244140625,
+        "ci95_wilson": [
+          4.309811523941186e-05,
+          0.0013817030336260863
+        ],
+        "theoretical_awgn_bler": 0.00015606207835815427
+      },
+      {
+        "sinr_db": 11.0,
+        "frames": 4096,
+        "frame_errors": 0,
+        "undetected_errors": 0,
+        "observed_bler": 0.0,
+        "ci95_wilson": [
+          0.0,
+          0.0009369774073651883
+        ],
+        "theoretical_awgn_bler": 3.7627475516517706e-05
+      },
+      {
+        "sinr_db": 11.5,
+        "frames": 4096,
+        "frame_errors": 0,
+        "undetected_errors": 0,
+        "observed_bler": 0.0,
+        "ci95_wilson": [
+          0.0,
+          0.0009369774073651883
+        ],
+        "theoretical_awgn_bler": 7.673246977218812e-06
+      },
+      {
+        "sinr_db": 12.0,
+        "frames": 4096,
+        "frame_errors": 0,
+        "undetected_errors": 0,
+        "observed_bler": 0.0,
+        "ci95_wilson": [
+          0.0,
+          0.0009369774073651883
+        ],
+        "theoretical_awgn_bler": 1.296864655400638e-06
+      }
+    ],
+    "validation": [
+      {
+        "sinr_db": -4.25,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 0,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 0.9999999999999609,
+        "predicted_bler": 0.9998779594825482,
+        "absolute_error": 0.00012204051745179356
+      },
+      {
+        "sinr_db": -0.25,
+        "frames": 4096,
+        "frame_errors": 4096,
+        "undetected_errors": 0,
+        "observed_bler": 1.0,
+        "ci95_wilson": [
+          0.9990630225926348,
+          0.9999999999999999
+        ],
+        "theoretical_awgn_bler": 0.9999970848360796,
+        "predicted_bler": 0.9998779594825482,
+        "absolute_error": 0.00012204051745179356
+      },
+      {
+        "sinr_db": 1.75,
+        "frames": 4096,
+        "frame_errors": 4088,
+        "undetected_errors": 0,
+        "observed_bler": 0.998046875,
+        "ci95_wilson": [
+          0.9961504506055915,
+          0.9990099820550408
+        ],
+        "theoretical_awgn_bler": 0.9978719712421704,
+        "predicted_bler": 0.9974371491335123,
+        "absolute_error": 0.0006097258664876648
+      },
+      {
+        "sinr_db": 2.75,
+        "frames": 4096,
+        "frame_errors": 4006,
+        "undetected_errors": 0,
+        "observed_bler": 0.97802734375,
+        "ci95_wilson": [
+          0.9730698833974413,
+          0.9820890024601655
+        ],
+        "theoretical_awgn_bler": 0.9779192355016398,
+        "predicted_bler": 0.9749816939223823,
+        "absolute_error": 0.00304564982761768
+      },
+      {
+        "sinr_db": 3.75,
+        "frames": 4096,
+        "frame_errors": 3614,
+        "undetected_errors": 0,
+        "observed_bler": 0.88232421875,
+        "ci95_wilson": [
+          0.8720961872638064,
+          0.891835791925679
+        ],
+        "theoretical_awgn_bler": 0.8816517654021748,
+        "predicted_bler": 0.8755186721991702,
+        "absolute_error": 0.006805546550829766
+      },
+      {
+        "sinr_db": 4.75,
+        "frames": 4096,
+        "frame_errors": 2677,
+        "undetected_errors": 0,
+        "observed_bler": 0.653564453125,
+        "ci95_wilson": [
+          0.6388545372064587,
+          0.6679865961972362
+        ],
+        "theoretical_awgn_bler": 0.6504344698206228,
+        "predicted_bler": 0.6535269709543569,
+        "absolute_error": 3.748217064314385e-05
+      },
+      {
+        "sinr_db": 5.75,
+        "frames": 4096,
+        "frame_errors": 1474,
+        "undetected_errors": 0,
+        "observed_bler": 0.35986328125,
+        "ci95_wilson": [
+          0.345302379089602,
+          0.3746867932892201
+        ],
+        "theoretical_awgn_bler": 0.35647544208389914,
+        "predicted_bler": 0.36587747132047843,
+        "absolute_error": 0.006014190070478431
+      },
+      {
+        "sinr_db": 6.75,
+        "frames": 4096,
+        "frame_errors": 625,
+        "undetected_errors": 0,
+        "observed_bler": 0.152587890625,
+        "ci95_wilson": [
+          0.14190152060111494,
+          0.16392529524394395
+        ],
+        "theoretical_awgn_bler": 0.14017877584109026,
+        "predicted_bler": 0.1447400536978277,
+        "absolute_error": 0.007847836927172308
+      },
+      {
+        "sinr_db": 8.75,
+        "frames": 4096,
+        "frame_errors": 33,
+        "undetected_errors": 0,
+        "observed_bler": 0.008056640625,
+        "ci95_wilson": [
+          0.00574259628340602,
+          0.011292564593469397
+        ],
+        "theoretical_awgn_bler": 0.007719745592419999,
+        "predicted_bler": 0.009641200878691726,
+        "absolute_error": 0.001584560253691726
+      }
+    ]
+  },
+  "trace": [
+    {
+      "slot": 0,
+      "ue": 1,
+      "packet": 0,
+      "event": "arrival"
+    },
+    {
+      "slot": 0,
+      "ue": 7,
+      "packet": 0,
+      "event": "arrival"
+    },
+    {
+      "slot": 0,
+      "ue": 1,
+      "packet": 0,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": 13.506054235903381
+    },
+    {
+      "slot": 0,
+      "ue": 1,
+      "packet": 0,
+      "event": "delivered",
+      "rb": 0,
+      "attempt": 1
+    },
+    {
+      "slot": 0,
+      "ue": 7,
+      "packet": 0,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": 9.467986047657531
+    },
+    {
+      "slot": 0,
+      "ue": 7,
+      "packet": 0,
+      "event": "delivered",
+      "rb": 0,
+      "attempt": 1
+    },
+    {
+      "slot": 1,
+      "ue": 4,
+      "packet": 0,
+      "event": "arrival"
+    },
+    {
+      "slot": 1,
+      "ue": 5,
+      "packet": 0,
+      "event": "arrival"
+    },
+    {
+      "slot": 1,
+      "ue": 6,
+      "packet": 0,
+      "event": "arrival"
+    },
+    {
+      "slot": 1,
+      "ue": 4,
+      "packet": 0,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": 33.56274729632326
+    },
+    {
+      "slot": 1,
+      "ue": 4,
+      "packet": 0,
+      "event": "delivered",
+      "rb": 0,
+      "attempt": 1
+    },
+    {
+      "slot": 1,
+      "ue": 5,
+      "packet": 0,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": 5.6297976399981655
+    },
+    {
+      "slot": 1,
+      "ue": 5,
+      "packet": 0,
+      "event": "delivered",
+      "rb": 0,
+      "attempt": 1
+    },
+    {
+      "slot": 1,
+      "ue": 6,
+      "packet": 0,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": 17.205222176474997
+    },
+    {
+      "slot": 1,
+      "ue": 6,
+      "packet": 0,
+      "event": "delivered",
+      "rb": 0,
+      "attempt": 1
+    },
+    {
+      "slot": 2,
+      "ue": 1,
+      "packet": 1,
+      "event": "arrival"
+    },
+    {
+      "slot": 2,
+      "ue": 5,
+      "packet": 1,
+      "event": "arrival"
+    },
+    {
+      "slot": 2,
+      "ue": 7,
+      "packet": 1,
+      "event": "arrival"
+    },
+    {
+      "slot": 2,
+      "ue": 7,
+      "packet": 1,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": 4.664218360282588
+    },
+    {
+      "slot": 2,
+      "ue": 7,
+      "packet": 1,
+      "event": "retry",
+      "rb": 0,
+      "attempt": 1
+    },
+    {
+      "slot": 2,
+      "ue": 1,
+      "packet": 1,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": 4.167956421788287
+    },
+    {
+      "slot": 2,
+      "ue": 1,
+      "packet": 1,
+      "event": "retry",
+      "rb": 0,
+      "attempt": 1
+    },
+    {
+      "slot": 2,
+      "ue": 5,
+      "packet": 1,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": -0.09608499564169594
+    },
+    {
+      "slot": 2,
+      "ue": 5,
+      "packet": 1,
+      "event": "retry",
+      "rb": 0,
+      "attempt": 1
+    },
+    {
+      "slot": 3,
+      "ue": 4,
+      "packet": 1,
+      "event": "arrival"
+    },
+    {
+      "slot": 3,
+      "ue": 5,
+      "packet": 2,
+      "event": "arrival"
+    },
+    {
+      "slot": 3,
+      "ue": 7,
+      "packet": 1,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 2,
+      "sinr_db": 8.29132949791131
+    },
+    {
+      "slot": 3,
+      "ue": 7,
+      "packet": 1,
+      "event": "delivered",
+      "rb": 0,
+      "attempt": 2
+    },
+    {
+      "slot": 3,
+      "ue": 1,
+      "packet": 1,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 2,
+      "sinr_db": 8.838028844428052
+    },
+    {
+      "slot": 3,
+      "ue": 1,
+      "packet": 1,
+      "event": "delivered",
+      "rb": 0,
+      "attempt": 2
+    },
+    {
+      "slot": 3,
+      "ue": 4,
+      "packet": 1,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": 34.488110802238346
+    },
+    {
+      "slot": 3,
+      "ue": 4,
+      "packet": 1,
+      "event": "delivered",
+      "rb": 0,
+      "attempt": 1
+    },
+    {
+      "slot": 3,
+      "ue": 5,
+      "packet": 1,
+      "event": "attempt",
+      "rb": 1,
+      "attempt": 2,
+      "sinr_db": 1.363079810491977
+    },
+    {
+      "slot": 3,
+      "ue": 5,
+      "packet": 1,
+      "event": "retry",
+      "rb": 1,
+      "attempt": 2
+    },
+    {
+      "slot": 4,
+      "ue": 4,
+      "packet": 2,
+      "event": "arrival"
+    },
+    {
+      "slot": 4,
+      "ue": 5,
+      "packet": 3,
+      "event": "arrival"
+    },
+    {
+      "slot": 4,
+      "ue": 4,
+      "packet": 2,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": 27.804815142593647
+    },
+    {
+      "slot": 4,
+      "ue": 4,
+      "packet": 2,
+      "event": "delivered",
+      "rb": 0,
+      "attempt": 1
+    },
+    {
+      "slot": 4,
+      "ue": 5,
+      "packet": 1,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 3,
+      "sinr_db": 2.5988569992642367
+    },
+    {
+      "slot": 4,
+      "ue": 5,
+      "packet": 1,
+      "event": "retry",
+      "rb": 0,
+      "attempt": 3
+    },
+    {
+      "slot": 5,
+      "ue": 0,
+      "packet": 0,
+      "event": "arrival"
+    },
+    {
+      "slot": 5,
+      "ue": 0,
+      "packet": 1,
+      "event": "arrival"
+    },
+    {
+      "slot": 5,
+      "ue": 2,
+      "packet": 0,
+      "event": "arrival"
+    },
+    {
+      "slot": 5,
+      "ue": 2,
+      "packet": 1,
+      "event": "arrival"
+    },
+    {
+      "slot": 5,
+      "ue": 4,
+      "packet": 3,
+      "event": "arrival"
+    },
+    {
+      "slot": 5,
+      "ue": 5,
+      "packet": 4,
+      "event": "arrival"
+    },
+    {
+      "slot": 5,
+      "ue": 5,
+      "packet": 5,
+      "event": "arrival"
+    },
+    {
+      "slot": 5,
+      "ue": 5,
+      "packet": 6,
+      "event": "arrival"
+    },
+    {
+      "slot": 5,
+      "ue": 0,
+      "packet": 0,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": 1.2368759921544452
+    },
+    {
+      "slot": 5,
+      "ue": 0,
+      "packet": 0,
+      "event": "retry",
+      "rb": 0,
+      "attempt": 1
+    },
+    {
+      "slot": 5,
+      "ue": 2,
+      "packet": 0,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": 5.71292988928729
+    },
+    {
+      "slot": 5,
+      "ue": 2,
+      "packet": 0,
+      "event": "delivered",
+      "rb": 0,
+      "attempt": 1
+    },
+    {
+      "slot": 5,
+      "ue": 4,
+      "packet": 3,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": 30.376943302954267
+    },
+    {
+      "slot": 5,
+      "ue": 4,
+      "packet": 3,
+      "event": "delivered",
+      "rb": 0,
+      "attempt": 1
+    },
+    {
+      "slot": 5,
+      "ue": 5,
+      "packet": 1,
+      "event": "attempt",
+      "rb": 1,
+      "attempt": 4,
+      "sinr_db": 2.9445755533328333
+    },
+    {
+      "slot": 5,
+      "ue": 5,
+      "packet": 1,
+      "event": "drop_attempts",
+      "rb": 1,
+      "attempt": 4
+    },
+    {
+      "slot": 6,
+      "ue": 3,
+      "packet": 0,
+      "event": "arrival"
+    },
+    {
+      "slot": 6,
+      "ue": 4,
+      "packet": 4,
+      "event": "arrival"
+    },
+    {
+      "slot": 6,
+      "ue": 0,
+      "packet": 0,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 2,
+      "sinr_db": 1.3332008729528202
+    },
+    {
+      "slot": 6,
+      "ue": 0,
+      "packet": 0,
+      "event": "retry",
+      "rb": 0,
+      "attempt": 2
+    },
+    {
+      "slot": 6,
+      "ue": 2,
+      "packet": 1,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": 15.401091120146726
+    },
+    {
+      "slot": 6,
+      "ue": 2,
+      "packet": 1,
+      "event": "delivered",
+      "rb": 0,
+      "attempt": 1
+    },
+    {
+      "slot": 6,
+      "ue": 3,
+      "packet": 0,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": 15.64503320046968
+    },
+    {
+      "slot": 6,
+      "ue": 3,
+      "packet": 0,
+      "event": "delivered",
+      "rb": 0,
+      "attempt": 1
+    },
+    {
+      "slot": 6,
+      "ue": 4,
+      "packet": 4,
+      "event": "attempt",
+      "rb": 1,
+      "attempt": 1,
+      "sinr_db": 12.847742464592125
+    },
+    {
+      "slot": 6,
+      "ue": 4,
+      "packet": 4,
+      "event": "delivered",
+      "rb": 1,
+      "attempt": 1
+    },
+    {
+      "slot": 6,
+      "ue": 5,
+      "packet": 2,
+      "event": "attempt",
+      "rb": 1,
+      "attempt": 1,
+      "sinr_db": 4.423178610365804
+    },
+    {
+      "slot": 6,
+      "ue": 5,
+      "packet": 2,
+      "event": "retry",
+      "rb": 1,
+      "attempt": 1
+    },
+    {
+      "slot": 7,
+      "ue": 3,
+      "packet": 1,
+      "event": "arrival"
+    },
+    {
+      "slot": 7,
+      "ue": 4,
+      "packet": 5,
+      "event": "arrival"
+    },
+    {
+      "slot": 7,
+      "ue": 7,
+      "packet": 2,
+      "event": "arrival"
+    },
+    {
+      "slot": 7,
+      "ue": 7,
+      "packet": 2,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": -2.9528792134087323
+    },
+    {
+      "slot": 7,
+      "ue": 7,
+      "packet": 2,
+      "event": "retry",
+      "rb": 0,
+      "attempt": 1
+    },
+    {
+      "slot": 7,
+      "ue": 0,
+      "packet": 0,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 3,
+      "sinr_db": 5.075932613201687
+    },
+    {
+      "slot": 7,
+      "ue": 0,
+      "packet": 0,
+      "event": "delivered",
+      "rb": 0,
+      "attempt": 3
+    },
+    {
+      "slot": 7,
+      "ue": 3,
+      "packet": 1,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": 8.695950465643511
+    },
+    {
+      "slot": 7,
+      "ue": 3,
+      "packet": 1,
+      "event": "delivered",
+      "rb": 0,
+      "attempt": 1
+    },
+    {
+      "slot": 7,
+      "ue": 4,
+      "packet": 5,
+      "event": "attempt",
+      "rb": 1,
+      "attempt": 1,
+      "sinr_db": 32.581675335782684
+    },
+    {
+      "slot": 7,
+      "ue": 4,
+      "packet": 5,
+      "event": "delivered",
+      "rb": 1,
+      "attempt": 1
+    },
+    {
+      "slot": 7,
+      "ue": 5,
+      "packet": 2,
+      "event": "attempt",
+      "rb": 1,
+      "attempt": 2,
+      "sinr_db": 7.393372950174676
+    },
+    {
+      "slot": 7,
+      "ue": 5,
+      "packet": 2,
+      "event": "delivered",
+      "rb": 1,
+      "attempt": 2
+    },
+    {
+      "slot": 8,
+      "ue": 2,
+      "packet": 2,
+      "event": "arrival"
+    },
+    {
+      "slot": 8,
+      "ue": 4,
+      "packet": 6,
+      "event": "arrival"
+    },
+    {
+      "slot": 8,
+      "ue": 7,
+      "packet": 2,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 2,
+      "sinr_db": 10.727750324729017
+    },
+    {
+      "slot": 8,
+      "ue": 7,
+      "packet": 2,
+      "event": "delivered",
+      "rb": 0,
+      "attempt": 2
+    },
+    {
+      "slot": 8,
+      "ue": 0,
+      "packet": 1,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": -2.0179018893165463
+    },
+    {
+      "slot": 8,
+      "ue": 0,
+      "packet": 1,
+      "event": "retry",
+      "rb": 0,
+      "attempt": 1
+    },
+    {
+      "slot": 8,
+      "ue": 2,
+      "packet": 2,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": 14.851001819778507
+    },
+    {
+      "slot": 8,
+      "ue": 2,
+      "packet": 2,
+      "event": "delivered",
+      "rb": 0,
+      "attempt": 1
+    },
+    {
+      "slot": 8,
+      "ue": 4,
+      "packet": 6,
+      "event": "attempt",
+      "rb": 1,
+      "attempt": 1,
+      "sinr_db": 31.605094565929164
+    },
+    {
+      "slot": 8,
+      "ue": 4,
+      "packet": 6,
+      "event": "delivered",
+      "rb": 1,
+      "attempt": 1
+    },
+    {
+      "slot": 8,
+      "ue": 5,
+      "packet": 3,
+      "event": "attempt",
+      "rb": 1,
+      "attempt": 1,
+      "sinr_db": 2.1828208473865685
+    },
+    {
+      "slot": 8,
+      "ue": 5,
+      "packet": 3,
+      "event": "retry",
+      "rb": 1,
+      "attempt": 1
+    },
+    {
+      "slot": 9,
+      "ue": 3,
+      "packet": 2,
+      "event": "arrival"
+    },
+    {
+      "slot": 9,
+      "ue": 4,
+      "packet": 7,
+      "event": "arrival"
+    },
+    {
+      "slot": 9,
+      "ue": 0,
+      "packet": 1,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 2,
+      "sinr_db": 2.8966978661391005
+    },
+    {
+      "slot": 9,
+      "ue": 0,
+      "packet": 1,
+      "event": "retry",
+      "rb": 0,
+      "attempt": 2
+    },
+    {
+      "slot": 9,
+      "ue": 3,
+      "packet": 2,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": 9.579386966190723
+    },
+    {
+      "slot": 9,
+      "ue": 3,
+      "packet": 2,
+      "event": "delivered",
+      "rb": 0,
+      "attempt": 1
+    },
+    {
+      "slot": 9,
+      "ue": 4,
+      "packet": 7,
+      "event": "attempt",
+      "rb": 0,
+      "attempt": 1,
+      "sinr_db": 31.660679932352597
+    }
+  ],
+  "fingerprint": "dc0f1f74184adcbcc560f69b7755edff2a9762bfc846668030f3bbfe6d6a2747"
+}

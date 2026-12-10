@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN" data-runtime="browser">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Cell-Free OFDM · 上行通信实验台</title>
+  <link rel="stylesheet" href="./workbench.css">
+  <script src="./workbench.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell masthead">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span>Cell-Free OFDM</span>
+      </div>
+      <div class="header-tools">
+        <a id="portfolio-link" class="portfolio-link" href="./index.html" hidden>作品集</a>
+        <p id="service-state" class="service-state" role="status" data-state="checking"><span></span>连接仿真服务</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="brief">
+      <div>
+        <h1>上行通信实验台</h1>
+        <p>配置接入点、终端与业务负载，跟踪调度、接收和分组交付的表现。</p>
+      </div>
+      <button id="download" class="secondary download" type="button" disabled>导出结果 JSON</button>
+    </div>
+
+    <div class="layout">
+      <aside>
+        <form id="scenario" class="panel controls">
+          <h2>场景配置</h2>
+          <fieldset class="presets">
+            <legend>预设规模</legend>
+            <button type="button" data-preset="0" aria-pressed="true">16 / 8</button>
+            <button type="button" data-preset="1" aria-pressed="false">64 / 32</button>
+            <button type="button" data-preset="2" aria-pressed="false">256 / 128</button>
+          </fieldset>
+          <div class="fields">
+            <label>接入点 AP<input name="n_aps" type="number" min="1" max="256" value="16" required></label>
+            <label>终端 UE<input name="n_ues" type="number" min="1" max="128" value="8" required></label>
+            <label>时隙数<input name="n_slots" type="number" min="1" max="5000" value="160" required></label>
+            <label>随机种子<input name="seed" type="number" min="0" max="4294967295" value="2026" required></label>
+          </div>
+          <label>调度策略
+            <select name="scheduler"><option value="round_robin" selected>轮询（RR）</option><option value="proportional_fair">比例公平（PF）</option></select>
+          </label>
+          <label>功率控制
+            <select name="power_policy">
+              <option value="equal" selected>等功率</option>
+              <option value="max_min">Max-min</option>
+              <option value="max_min_fast">Max-min（加速）</option>
+            </select>
+          </label>
+          <details class="wireless">
+            <summary>无线资源与业务负载</summary>
+            <div class="fields">
+              <label>服务 AP / UE<input name="serving_aps" type="number" min="1" max="256" value="4" required></label>
+              <label>资源块 / 时隙<input name="n_rbs" type="number" min="1" max="64" value="6" required></label>
+              <label>最大 UE / 资源块<input name="max_users_per_rb" type="number" min="1" max="8" value="3" required></label>
+              <label>正交导频数<input name="pilot_count" type="number" min="1" max="512" value="8" required></label>
+              <label>导频 SNR（dB）<input name="pilot_snr_db" type="number" min="-20" max="60" step="any" value="12" required></label>
+              <label>包 / UE / 时隙<input name="arrival_rate" type="number" min="0" max="10" step="any" value="0.45" required></label>
+              <label class="field-wide">区域边长（m）<input name="area_side_m" type="number" min="50" max="20000" step="any" placeholder="按 64 AP/km² 自动计算"></label>
+            </div>
+          </details>
+          <button type="submit" id="start" class="primary">运行仿真</button>
+          <p id="run-state" class="run-state" role="status" aria-live="polite"></p>
+        </form>
+      </aside>
+
+      <div id="workspace" class="workspace" aria-busy="false">
+        <div id="placeholder" class="panel placeholder">
+          <h2>场景结果</h2>
+          <p>运行仿真后可查看系统吞吐、终端低分位速率、队列时延和丢包情况。</p>
+        </div>
+
+        <section id="results" class="results" aria-label="场景结果" hidden>
+          <div class="run-heading">
+            <h2>场景结果</h2>
+            <p id="scenario-summary" class="mono"></p>
+          </div>
+          <div class="metrics" aria-label="主要指标">
+            <article class="panel metric"><h3>系统有效吞吐</h3><p><output id="goodput">—</output> <span>Mbps</span></p></article>
+            <article class="panel metric"><h3>终端吞吐 P5</h3><p><output id="p5">—</output> <span>Mbps</span></p></article>
+            <article class="panel metric"><h3>包时延 P95</h3><p><output id="delay">—</output> <span>ms</span></p></article>
+            <article class="panel metric"><h3>丢包率</h3><p><output id="drops">—</output> <span>%</span></p></article>
+          </div>
+
+          <div class="overview">
+            <section id="topology-section" class="panel chart-panel" aria-labelledby="topology-heading">
+              <div class="panel-heading">
+                <h3 id="topology-heading">接入拓扑</h3>
+                <label class="chart-select">查看服务关联<select id="topology-user" aria-controls="topology"></select></label>
+              </div>
+              <canvas id="topology" class="chart" role="img" aria-label="AP、UE 和服务关联的二维位置图"></canvas>
+              <div class="legend"><span><i class="legend-ap"></i>接入点</span><span><i class="legend-ue"></i>终端</span><span id="association-legend"><i class="legend-line"></i>服务关联</span></div>
+            </section>
+            <section id="traffic-section" class="panel chart-panel" aria-labelledby="traffic-heading">
+              <div class="panel-heading"><h3 id="traffic-heading">队列变化</h3><p>时隙末待处理分组</p></div>
+              <canvas id="traffic" class="chart" role="img" aria-label="逐时隙待处理分组数折线图"></canvas>
+              <div class="legend"><span><i class="legend-series"></i>等待重传或调度的分组</span></div>
+            </section>
+          </div>
+
+          <div class="overview details">
+            <section class="panel detail-panel" aria-labelledby="delivery-heading">
+              <h3 id="delivery-heading">分组交付</h3>
+              <dl id="delivery-details" class="detail-list"></dl>
+            </section>
+            <section class="panel detail-panel" aria-labelledby="runtime-heading">
+              <h3 id="runtime-heading">仿真开销</h3>
+              <dl id="runtime-details" class="detail-list"></dl>
+            </section>
+          </div>
+
+          <section id="calibration-section" class="panel chart-panel" aria-labelledby="calibration-heading" hidden>
+            <div class="panel-heading"><h3 id="calibration-heading">OFDM 链路校准</h3><p id="calibration-caption"></p></div>
+            <canvas id="calibration" class="chart calibration-chart" role="img" aria-label="OFDM 信噪比与分组错误率校准曲线"></canvas>
+            <div class="legend"><span><i class="legend-series"></i>校准点</span><span id="validation-legend"><i class="legend-validation"></i>独立验证点</span></div>
+          </section>
+
+          <section id="replay-section" class="panel detail-panel" aria-labelledby="replay-heading" hidden>
+            <div class="panel-heading">
+              <h3 id="replay-heading">分组回放</h3>
+              <label class="chart-select">分组筛选<select id="replay-packet" aria-controls="replay-rows"></select></label>
+            </div>
+            <p id="replay-note" class="muted"></p>
+            <div class="table-wrap">
+              <table aria-labelledby="replay-heading">
+                <thead><tr><th scope="col">时隙</th><th scope="col">终端</th><th scope="col">分组</th><th scope="col">状态</th><th scope="col">资源块</th><th scope="col">尝试序号</th></tr></thead>
+                <tbody id="replay-rows"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

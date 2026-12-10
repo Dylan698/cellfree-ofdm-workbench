@@ -1,0 +1,646 @@
+{
+  "format_version": 1,
+  "waveform": {
+    "source": "ofdm_communication_platform/ofdm_core.py",
+    "source_sha256": "29a5d24fc1e7182006588c22e2d77fa4a3c8b553a610aebf39b16dc786c8e4b7",
+    "numpy_version": "1.26.4",
+    "channel": "AWGN with ideal synchronization and unity channel gain",
+    "sinr_definition": "QPSK symbol energy over post-combining noise energy (Es/N0)",
+    "coding": "uncoded payload plus CRC-16/CCITT-FALSE and soft-combined repetition-2",
+    "payload_bits": 128,
+    "crc_bits": 16,
+    "nfft": 64,
+    "cp_len": 16,
+    "data_subcarriers": 48,
+    "pilot_subcarriers": 4,
+    "subcarrier_spacing_hz": 15000.0,
+    "resource_bandwidth_hz": 960000.0,
+    "ofdm_symbols_per_frame": 3,
+    "frame_duration_s": 0.00025
+  },
+  "calibration_seed": 2026,
+  "validation_seed": 2027,
+  "interpolation": "linear in dB with Jeffreys-smoothed BLER and clamped endpoints",
+  "calibration": [
+    {
+      "sinr_db": -8.0,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 0,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 1.0
+    },
+    {
+      "sinr_db": -7.5,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 0,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 1.0
+    },
+    {
+      "sinr_db": -7.0,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 0,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 1.0
+    },
+    {
+      "sinr_db": -6.5,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 0,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 1.0
+    },
+    {
+      "sinr_db": -6.0,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 0,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 1.0
+    },
+    {
+      "sinr_db": -5.5,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 0,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 0.9999999999999999
+    },
+    {
+      "sinr_db": -5.0,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 0,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 0.999999999999999
+    },
+    {
+      "sinr_db": -4.5,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 1,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 0.9999999999999885
+    },
+    {
+      "sinr_db": -4.0,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 1,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 0.9999999999998678
+    },
+    {
+      "sinr_db": -3.5,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 0,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 0.9999999999985039
+    },
+    {
+      "sinr_db": -3.0,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 0,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 0.9999999999834964
+    },
+    {
+      "sinr_db": -2.5,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 0,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 0.9999999998250619
+    },
+    {
+      "sinr_db": -2.0,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 0,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 0.999999998244393
+    },
+    {
+      "sinr_db": -1.5,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 0,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 0.9999999835759843
+    },
+    {
+      "sinr_db": -1.0,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 0,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 0.9999998590173759
+    },
+    {
+      "sinr_db": -0.5,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 0,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 0.9999989070004951
+    },
+    {
+      "sinr_db": 0.0,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 0,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 0.9999924634063984
+    },
+    {
+      "sinr_db": 0.5,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 0,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 0.9999544397242853
+    },
+    {
+      "sinr_db": 1.0,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 0,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 0.9997616113650998
+    },
+    {
+      "sinr_db": 1.5,
+      "frames": 4096,
+      "frame_errors": 4093,
+      "undetected_errors": 0,
+      "observed_bler": 0.999267578125,
+      "ci95_wilson": [
+        0.9978486714629491,
+        0.9997508799051849
+      ],
+      "theoretical_awgn_bler": 0.9989317934760895
+    },
+    {
+      "sinr_db": 2.0,
+      "frames": 4096,
+      "frame_errors": 4079,
+      "undetected_errors": 0,
+      "observed_bler": 0.995849609375,
+      "ci95_wilson": [
+        0.9933629968413301,
+        0.9974070221457995
+      ],
+      "theoretical_awgn_bler": 0.9959326822049623
+    },
+    {
+      "sinr_db": 2.5,
+      "frames": 4096,
+      "frame_errors": 4043,
+      "undetected_errors": 1,
+      "observed_bler": 0.987060546875,
+      "ci95_wilson": [
+        0.983114860378963,
+        0.9900935039141554
+      ],
+      "theoretical_awgn_bler": 0.986897617208434
+    },
+    {
+      "sinr_db": 3.0,
+      "frames": 4096,
+      "frame_errors": 3945,
+      "undetected_errors": 1,
+      "observed_bler": 0.963134765625,
+      "ci95_wilson": [
+        0.9569166329042106,
+        0.9684850047218775
+      ],
+      "theoretical_awgn_bler": 0.9643056151094451
+    },
+    {
+      "sinr_db": 3.5,
+      "frames": 4096,
+      "frame_errors": 3740,
+      "undetected_errors": 0,
+      "observed_bler": 0.9130859375,
+      "ci95_wilson": [
+        0.9040670637073458,
+        0.9213307069111787
+      ],
+      "theoretical_awgn_bler": 0.9174478264844472
+    },
+    {
+      "sinr_db": 4.0,
+      "frames": 4096,
+      "frame_errors": 3433,
+      "undetected_errors": 0,
+      "observed_bler": 0.838134765625,
+      "ci95_wilson": [
+        0.8265389647215343,
+        0.849096917256395
+      ],
+      "theoretical_awgn_bler": 0.8365852656001089
+    },
+    {
+      "sinr_db": 4.5,
+      "frames": 4096,
+      "frame_errors": 2960,
+      "undetected_errors": 0,
+      "observed_bler": 0.72265625,
+      "ci95_wilson": [
+        0.7087422816956448,
+        0.736152970552638
+      ],
+      "theoretical_awgn_bler": 0.7197040905407621
+    },
+    {
+      "sinr_db": 5.0,
+      "frames": 4096,
+      "frame_errors": 2394,
+      "undetected_errors": 0,
+      "observed_bler": 0.58447265625,
+      "ci95_wilson": [
+        0.5693082597632627,
+        0.5994787547958446
+      ],
+      "theoretical_awgn_bler": 0.5768037839947855
+    },
+    {
+      "sinr_db": 5.5,
+      "frames": 4096,
+      "frame_errors": 1783,
+      "undetected_errors": 0,
+      "observed_bler": 0.435302734375,
+      "ci95_wilson": [
+        0.4201868564214247,
+        0.4505398520809931
+      ],
+      "theoretical_awgn_bler": 0.4272111572608379
+    },
+    {
+      "sinr_db": 6.0,
+      "frames": 4096,
+      "frame_errors": 1214,
+      "undetected_errors": 0,
+      "observed_bler": 0.29638671875,
+      "ci95_wilson": [
+        0.28259768596143436,
+        0.31055731362730715
+      ],
+      "theoretical_awgn_bler": 0.2913015857248338
+    },
+    {
+      "sinr_db": 6.5,
+      "frames": 4096,
+      "frame_errors": 761,
+      "undetected_errors": 0,
+      "observed_bler": 0.185791015625,
+      "ci95_wilson": [
+        0.17417635895507005,
+        0.197994485734031
+      ],
+      "theoretical_awgn_bler": 0.18267062152442612
+    },
+    {
+      "sinr_db": 7.0,
+      "frames": 4096,
+      "frame_errors": 424,
+      "undetected_errors": 0,
+      "observed_bler": 0.103515625,
+      "ci95_wilson": [
+        0.09455493861565754,
+        0.11321930518783906
+      ],
+      "theoretical_awgn_bler": 0.1053370121146477
+    },
+    {
+      "sinr_db": 7.5,
+      "frames": 4096,
+      "frame_errors": 231,
+      "undetected_errors": 0,
+      "observed_bler": 0.056396484375,
+      "ci95_wilson": [
+        0.04973859724567345,
+        0.06388566444826334
+      ],
+      "theoretical_awgn_bler": 0.05581969128531736
+    },
+    {
+      "sinr_db": 8.0,
+      "frames": 4096,
+      "frame_errors": 130,
+      "undetected_errors": 0,
+      "observed_bler": 0.03173828125,
+      "ci95_wilson": [
+        0.026793100257844867,
+        0.03756096354456061
+      ],
+      "theoretical_awgn_bler": 0.02711884187089694
+    },
+    {
+      "sinr_db": 8.5,
+      "frames": 4096,
+      "frame_errors": 55,
+      "undetected_errors": 0,
+      "observed_bler": 0.013427734375,
+      "ci95_wilson": [
+        0.010331122163193216,
+        0.017436161026689018
+      ],
+      "theoretical_awgn_bler": 0.012023573855594069
+    },
+    {
+      "sinr_db": 9.0,
+      "frames": 4096,
+      "frame_errors": 23,
+      "undetected_errors": 0,
+      "observed_bler": 0.005615234375,
+      "ci95_wilson": [
+        0.003744712895050349,
+        0.00841221056682197
+      ],
+      "theoretical_awgn_bler": 0.004830696783008175
+    },
+    {
+      "sinr_db": 9.5,
+      "frames": 4096,
+      "frame_errors": 8,
+      "undetected_errors": 0,
+      "observed_bler": 0.001953125,
+      "ci95_wilson": [
+        0.0009900179449591885,
+        0.0038495493944084797
+      ],
+      "theoretical_awgn_bler": 0.0017421718427366516
+    },
+    {
+      "sinr_db": 10.0,
+      "frames": 4096,
+      "frame_errors": 2,
+      "undetected_errors": 0,
+      "observed_bler": 0.00048828125,
+      "ci95_wilson": [
+        0.00013391454481334652,
+        0.0017787103455524616
+      ],
+      "theoretical_awgn_bler": 0.0005574292411102034
+    },
+    {
+      "sinr_db": 10.5,
+      "frames": 4096,
+      "frame_errors": 1,
+      "undetected_errors": 0,
+      "observed_bler": 0.000244140625,
+      "ci95_wilson": [
+        4.309811523941186e-05,
+        0.0013817030336260863
+      ],
+      "theoretical_awgn_bler": 0.00015606207835815427
+    },
+    {
+      "sinr_db": 11.0,
+      "frames": 4096,
+      "frame_errors": 0,
+      "undetected_errors": 0,
+      "observed_bler": 0.0,
+      "ci95_wilson": [
+        0.0,
+        0.0009369774073651883
+      ],
+      "theoretical_awgn_bler": 3.7627475516517706e-05
+    },
+    {
+      "sinr_db": 11.5,
+      "frames": 4096,
+      "frame_errors": 0,
+      "undetected_errors": 0,
+      "observed_bler": 0.0,
+      "ci95_wilson": [
+        0.0,
+        0.0009369774073651883
+      ],
+      "theoretical_awgn_bler": 7.673246977218812e-06
+    },
+    {
+      "sinr_db": 12.0,
+      "frames": 4096,
+      "frame_errors": 0,
+      "undetected_errors": 0,
+      "observed_bler": 0.0,
+      "ci95_wilson": [
+        0.0,
+        0.0009369774073651883
+      ],
+      "theoretical_awgn_bler": 1.296864655400638e-06
+    }
+  ],
+  "validation": [
+    {
+      "sinr_db": -4.25,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 0,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 0.9999999999999609,
+      "predicted_bler": 0.9998779594825482,
+      "absolute_error": 0.00012204051745179356
+    },
+    {
+      "sinr_db": -0.25,
+      "frames": 4096,
+      "frame_errors": 4096,
+      "undetected_errors": 0,
+      "observed_bler": 1.0,
+      "ci95_wilson": [
+        0.9990630225926348,
+        0.9999999999999999
+      ],
+      "theoretical_awgn_bler": 0.9999970848360796,
+      "predicted_bler": 0.9998779594825482,
+      "absolute_error": 0.00012204051745179356
+    },
+    {
+      "sinr_db": 1.75,
+      "frames": 4096,
+      "frame_errors": 4088,
+      "undetected_errors": 0,
+      "observed_bler": 0.998046875,
+      "ci95_wilson": [
+        0.9961504506055915,
+        0.9990099820550408
+      ],
+      "theoretical_awgn_bler": 0.9978719712421704,
+      "predicted_bler": 0.9974371491335123,
+      "absolute_error": 0.0006097258664876648
+    },
+    {
+      "sinr_db": 2.75,
+      "frames": 4096,
+      "frame_errors": 4006,
+      "undetected_errors": 0,
+      "observed_bler": 0.97802734375,
+      "ci95_wilson": [
+        0.9730698833974413,
+        0.9820890024601655
+      ],
+      "theoretical_awgn_bler": 0.9779192355016398,
+      "predicted_bler": 0.9749816939223823,
+      "absolute_error": 0.00304564982761768
+    },
+    {
+      "sinr_db": 3.75,
+      "frames": 4096,
+      "frame_errors": 3614,
+      "undetected_errors": 0,
+      "observed_bler": 0.88232421875,
+      "ci95_wilson": [
+        0.8720961872638064,
+        0.891835791925679
+      ],
+      "theoretical_awgn_bler": 0.8816517654021748,
+      "predicted_bler": 0.8755186721991702,
+      "absolute_error": 0.006805546550829766
+    },
+    {
+      "sinr_db": 4.75,
+      "frames": 4096,
+      "frame_errors": 2677,
+      "undetected_errors": 0,
+      "observed_bler": 0.653564453125,
+      "ci95_wilson": [
+        0.6388545372064587,
+        0.6679865961972362
+      ],
+      "theoretical_awgn_bler": 0.6504344698206228,
+      "predicted_bler": 0.6535269709543569,
+      "absolute_error": 3.748217064314385e-05
+    },
+    {
+      "sinr_db": 5.75,
+      "frames": 4096,
+      "frame_errors": 1474,
+      "undetected_errors": 0,
+      "observed_bler": 0.35986328125,
+      "ci95_wilson": [
+        0.345302379089602,
+        0.3746867932892201
+      ],
+      "theoretical_awgn_bler": 0.35647544208389914,
+      "predicted_bler": 0.36587747132047843,
+      "absolute_error": 0.006014190070478431
+    },
+    {
+      "sinr_db": 6.75,
+      "frames": 4096,
+      "frame_errors": 625,
+      "undetected_errors": 0,
+      "observed_bler": 0.152587890625,
+      "ci95_wilson": [
+        0.14190152060111494,
+        0.16392529524394395
+      ],
+      "theoretical_awgn_bler": 0.14017877584109026,
+      "predicted_bler": 0.1447400536978277,
+      "absolute_error": 0.007847836927172308
+    },
+    {
+      "sinr_db": 8.75,
+      "frames": 4096,
+      "frame_errors": 33,
+      "undetected_errors": 0,
+      "observed_bler": 0.008056640625,
+      "ci95_wilson": [
+        0.00574259628340602,
+        0.011292564593469397
+      ],
+      "theoretical_awgn_bler": 0.007719745592419999,
+      "predicted_bler": 0.009641200878691726,
+      "absolute_error": 0.001584560253691726
+    }
+  ]
+}

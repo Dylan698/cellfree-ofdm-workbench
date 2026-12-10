@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Cell-Free OFDM 上行通信系统作品集，展示物理层到业务队列的链路、多规模基准和 Max-min 求解器优化。">
+  <title>Cell-Free OFDM 上行通信系统 · 作品集</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #14243a;
+      --muted: #41536a;
+      --accent: #005c58;
+      --accent-light: #e7f3ee;
+      --line: #cbdbd9;
+      --paper: #ffffff;
+      --page: #eef2f5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 1rem/1.65 "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    }
+    main { max-width: 1250px; margin: 0 auto; padding: 28px clamp(12px, 4vw, 44px) 48px; }
+    h1, h2, h3, p, figure, dl, dd { margin: 0; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    img { display: block; width: 100%; height: auto; }
+    .sheet {
+      margin: 0 0 18px;
+      padding: clamp(18px, 4vw, 46px);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+    }
+    .eyebrow { margin: 0 0 9px; color: var(--accent); font-size: .87rem; font-weight: 700; }
+    h1 { max-width: 20ch; font-size: clamp(2rem, 5vw, 3.8rem); line-height: 1.14; letter-spacing: -.04em; }
+    h2 { font-size: clamp(1.45rem, 3.3vw, 2.3rem); line-height: 1.24; letter-spacing: -.025em; }
+    h3 { font-size: 1rem; line-height: 1.4; }
+    .lede { max-width: 66ch; margin: 12px 0 0; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 17px; }
+    .actions a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; text-decoration: none; font-size: .86rem; font-weight: 650; }
+    .actions .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .figure-main { margin: 22px auto 0; }
+    .shot { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; }
+    figcaption { margin-top: 7px; color: var(--muted); font-size: .82rem; line-height: 1.6; }
+    figcaption strong { color: var(--ink); }
+    .flow { margin-top: 21px; }
+    .replay-figure { margin: 19px auto 0; }
+    .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 10px 0 0; padding: 0; list-style: none; }
+    .steps li { padding-top: 7px; border-top: 2px solid var(--line); }
+    .steps strong { font-size: .95rem; }
+    .steps p { margin: 3px 0 0; color: var(--muted); font-size: .84rem; }
+    .evidence { display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); align-items: start; gap: 20px; margin: 19px 0 0; }
+    .scale, .solver { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--accent-light); }
+    .solver { margin-top: 12px; background: var(--paper); }
+    .experiment { margin: 5px 0 0; color: var(--muted); font-size: .83rem; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 10px 0 0; }
+    .stats dt { color: var(--muted); font-size: .75rem; }
+    .stats dd { color: var(--accent); font-size: clamp(1.08rem, 2.1vw, 1.4rem); font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.3; }
+    .stats small { display: block; font-size: .64em; font-weight: 600; }
+    .time { margin: 7px 0 0; color: var(--accent); font-size: clamp(1.12rem, 2.5vw, 1.6rem); font-variant-numeric: tabular-nums; font-weight: 750; line-height: 1.3; }
+    .time span { white-space: nowrap; }
+    .explain { margin: 7px 0 0; color: var(--muted); font-size: .83rem; }
+    .notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; margin: 19px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
+    .notes p { margin: 4px 0 0; color: var(--muted); font-size: .82rem; }
+    .sources { margin: 13px 0 0; color: var(--muted); font-size: .74rem; overflow-wrap: anywhere; }
+    @media (max-width: 790px) {
+      main { padding-top: 12px; }
+      .evidence { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 420px) {
+      .notes { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .scale, .solver { padding: 11px; }
+    }
+    @page {
+      size: A4;
+      margin: 12mm;
+      @bottom-right {
+        content: "Cell-Free OFDM  /  " counter(page);
+        color: #41536a;
+        font: 8pt "Microsoft YaHei", sans-serif;
+      }
+    }
+    @media print {
+      *, *::before, *::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body, main { padding: 0; background: white; }
+      body { font-size: 10pt; }
+      main { max-width: none; }
+      .sheet { margin: 0; padding: 0; border: none; border-radius: 0; }
+      .sheet + .sheet { break-before: page; }
+      .eyebrow { margin-bottom: 2mm; font-size: 9pt; }
+      h1 { max-width: none; font-size: 30pt; }
+      h2 { font-size: 20pt; }
+      h3 { font-size: 10pt; }
+      .lede { margin-top: 2mm; max-width: none; font-size: 9.6pt; }
+      .actions { display: none; }
+      .figure-main { max-width: 169mm; margin: 4mm auto 0; }
+      .shot { border-radius: 2mm; }
+      .figure-main img { max-height: 152mm; object-fit: contain; }
+      figcaption { margin-top: 1.4mm; font-size: 8.3pt; }
+      .flow { margin-top: 4mm; }
+      .replay-figure { max-width: 169mm; margin: 4mm auto 0; }
+      .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3mm; margin-top: 2mm; }
+      .steps li { padding-top: 1mm; }
+      .steps strong { font-size: 9.3pt; }
+      .steps p { margin-top: .5mm; font-size: 8.7pt; }
+      .evidence { display: block; margin-top: 3mm; }
+      .evidence figure { max-width: 147mm; margin: 0 auto; }
+      .result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3mm; margin-top: 3mm; }
+      .scale, .solver { margin: 0; padding: 2.5mm; border-radius: 2mm; }
+      .stats { gap: 1mm; margin-top: 1.5mm; }
+      .stats dt { font-size: 7.8pt; }
+      .stats dd { font-size: 12pt; }
+      .experiment, .explain { margin-top: 1mm; font-size: 8.5pt; }
+      .time { margin-top: 1.3mm; font-size: 12.5pt; }
+      .notes { gap: 3mm; margin-top: 3mm; padding-top: 2mm; }
+      .notes p { margin-top: 1mm; font-size: 8.3pt; }
+      .sources { margin-top: 1.5mm; font-size: 7.7pt; }
+      figure, .steps, .result-grid, .notes { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="sheet" aria-labelledby="project-title">
+      <header>
+        <p class="eyebrow">分布式无线通信 · 跨层系统仿真</p>
+        <h1 id="project-title">Cell-Free OFDM<br>上行通信系统</h1>
+        <p class="lede">模拟多接入点协同接收终端上行数据，把导频估计、资源调度、数据解码和业务队列连成一条链路。给不同策略相同的拓扑、信道和到达序列，就能比较它们对吞吐、时延和丢包的影响。</p>
+        <nav class="actions" aria-label="演示与下载">
+          <a class="primary" href="./demo.html">打开交互演示</a>
+          <a href="./cellfree-ofdm-portfolio.pdf" download>下载作品集 PDF</a>
+          <a href="./data/summary.json" download>下载基准摘要</a>
+        </nav>
+      </header>
+
+      <figure class="figure-main">
+        <a class="shot" href="./media/dashboard-overview.png" aria-label="查看默认场景截图原图">
+          <img src="./media/dashboard-overview.png" width="2880" height="2004" alt="交互仿真实验台的默认场景，显示场景参数、拓扑、吞吐、时延、丢包与逐时隙统计。">
+        </a>
+        <figcaption><strong>默认场景实测截图</strong>　16 个接入点（AP）与 8 个终端（UE），6 个逻辑资源块，轮询调度与等功率，种子 2026。运行 160 个时隙。</figcaption>
+      </figure>
+
+      <section class="flow" aria-labelledby="flow-title">
+        <h3 id="flow-title">每个 1 ms 仿真时隙如何处理分组</h3>
+        <ol class="steps">
+          <li><strong>分组到达</strong><p>按终端生成泊松业务，把待发送分组放入队列。</p></li>
+          <li><strong>观测信道</strong><p>模拟导频复用与 LMMSE 信道估计，关联服务接入点。</p></li>
+          <li><strong>分配资源</strong><p>使用估计信道选择用户并控制功率，支持轮询、比例公平和组内 Max-min。</p></li>
+          <li><strong>解码与重传</strong><p>以真实信道评分，用 OFDM 校准曲线计算解码概率，更新队列与丢包。</p></li>
+        </ol>
+      </section>
+      <figure class="replay-figure">
+        <a class="shot" href="./media/replay-detail.png" aria-label="查看分组级回放截图原图">
+          <img src="./media/replay-detail.png" width="2142" height="606" alt="分组事件逐时隙回放，显示终端 UE 2 的分组先到达、首次解码失败，随后重传成功。">
+        </a>
+        <figcaption><strong>分组回放</strong>　默认场景下，UE 2 的分组 1 在时隙 2 入队，首次解码失败，随后在时隙 3 重传成功。</figcaption>
+      </figure>
+    </section>
+
+    <section class="sheet" aria-labelledby="evidence-title">
+      <h2 id="evidence-title">规模评测与求解器优化</h2>
+      <p class="lede">规模基准完成 210 次运行，覆盖三档部署规模、固定密度和固定面积实验。另做 20 次求解器运行，按相同的 10 个种子成对比较。</p>
+      <div class="evidence">
+        <figure>
+          <a class="shot" href="./media/dashboard-large.png" aria-label="查看大规模压力场景截图原图">
+            <img src="./media/dashboard-large.png" width="2880" height="2686" alt="256 AP、128 UE 的大规模压力场景截图，显示接入点分布和系统层指标。">
+          </a>
+          <figcaption><strong>压力场景实测截图</strong>　256 AP / 128 UE，32 个逻辑资源块，导频 SNR 4 dB，种子 32000。单次运行 160 个时隙，吞吐 10.106 Mbit/s。</figcaption>
+        </figure>
+
+        <div class="result-grid">
+          <section class="scale" aria-labelledby="scale-title">
+            <h3 id="scale-title">256 AP / 128 UE 压力基准</h3>
+            <p class="experiment">固定密度，比例公平（PF）+ 等功率。10 个种子，每次 200 个时隙，以下为各次运行的均值。</p>
+            <dl class="stats">
+              <div><dt>总吞吐</dt><dd>10.18 <small>Mbit/s</small></dd></div>
+              <div><dt>分组 P95</dt><dd>44.9 <small>ms</small></dd></div>
+              <div><dt>丢包率</dt><dd>14.08%</dd></div>
+            </dl>
+            <p class="explain">吞吐只计成功交付的负载，分组 P95 只统计成功交付分组的排队至解码时延。</p>
+          </section>
+
+          <section class="solver" aria-labelledby="solver-title">
+            <h3 id="solver-title">加速组内 Max-min 功控</h3>
+            <p class="time"><span>10.98 → 7.22 ms</span></p>
+            <p class="experiment">时隙决策 P95 下降 <strong>34.2%</strong>。用特征值界求解并验证候选功率，校验失败时回退到二分求解器。</p>
+            <p class="explain">10 个配对种子的总吞吐、用户 P5、分组 P95、丢包、交付数和重传数逐一相同。计时覆盖调度与功控。</p>
+          </section>
+        </div>
+      </div>
+
+      <div class="notes">
+        <section aria-labelledby="link-validation">
+          <h3 id="link-validation">链路独立校验</h3>
+          <p>在理想同步 AWGN 条件下，用 QPSK OFDM 波形生成 BLER 校准曲线。独立离网格校验中，预测与实测 BLER 的最大绝对差为 0.00785。</p>
+        </section>
+        <section aria-labelledby="limitations">
+          <h3 id="limitations">模型与计时边界</h3>
+          <p>系统级采用块平坦 Rayleigh、固定调制编码和简化重传。加速后的决策 P95 仍超过 1 ms 仿真时隙时长，实时运行有待验证。</p>
+        </section>
+      </div>
+      <p class="sources">实验记录见 independent.json、fixed-area.json、solver-comparison.json 和 calibration.json。</p>
+    </section>
+  </main>
+</body>
+</html>
