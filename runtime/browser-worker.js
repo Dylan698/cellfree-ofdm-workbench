@@ -17,7 +17,7 @@ async function initialize() {
   if (!self.loadPyodide) importScripts(`${pyodideUrl}pyodide.js`);
   const python = await self.loadPyodide({ indexURL: pyodideUrl });
   const assets = runtimeFiles.map(async file => {
-    const response = await fetch(new URL(file, self.location.href));
+    const response = await fetch(new URL(file + self.location.search, self.location.href));
     if (!response.ok) throw new Error(`无法加载仿真资源 ${file}（${response.status}）`);
     const folder = file.slice(0, file.lastIndexOf('/'));
     python.FS.mkdirTree(`${projectPath}/${folder}`);

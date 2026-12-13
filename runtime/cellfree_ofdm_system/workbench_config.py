@@ -8,6 +8,7 @@ from .simulation import SimulationConfig
 
 INT_FIELDS = {
     "n_aps", "n_ues", "serving_aps", "n_slots", "n_rbs", "max_users_per_rb", "pilot_count", "seed",
+    "wait_threshold", "warmup_slots", "deadline_slots",
 }
 FLOAT_FIELDS = {"pilot_snr_db", "arrival_rate", "area_side_m"}
 STR_FIELDS = {"scheduler", "power_policy"}

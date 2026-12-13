@@ -1,428 +1,576 @@
-const byId = id => document.getElementById(id);
-const form = byId('scenario');
-const start = byId('start');
-const browserMode = document.documentElement.dataset.runtime === 'browser';
-const presetButtons = [...document.querySelectorAll('[data-preset]')];
-const presets = [
-  { n_aps: 16, n_ues: 8, serving_aps: 4, n_slots: 160, n_rbs: 6, pilot_count: 8, max_users_per_rb: 3 },
-  { n_aps: 64, n_ues: 32, serving_aps: 6, n_slots: 160, n_rbs: 12, pilot_count: 16, max_users_per_rb: 4 },
-  { n_aps: 256, n_ues: 128, serving_aps: 8, n_slots: 160, n_rbs: 24, pilot_count: 32, max_users_per_rb: 4 },
-];
-const themes = {
-  grid: '#233247', tick: '#9db0c7', line: '#70e0cc', ap: '#8db9ff', ue: '#70e0cc', edge: '#405974', validation: '#f3b781',
+'use strict';
+const $ = id => document.getElementById(id);
+const all = s => [...document.querySelectorAll(s)];
+const form = $('scenario');
+const browser = document.documentElement.dataset.runtime === 'browser';
+const narrow = matchMedia('(max-width:980px)');
+const policies = {round_robin:'轮询 RR', proportional_fair:'比例公平 PF', protected_pf:'等待保护 PF'};
+const power = {equal:'等功率', max_min:'Max-min', max_min_fast:'加速 Max-min'};
+const fields = [...form.elements].filter(e => e.name);
+const basic = {n_aps:16, n_ues:8, n_slots:160, seed:2026, n_rbs:6, max_users_per_rb:3, pilot_count:8,
+  serving_aps:4, pilot_snr_db:12, arrival_rate:0.45, scheduler:'round_robin', power_policy:'equal',
+  area_side_m:null, wait_threshold:16, warmup_slots:0, deadline_slots:0};
+const presets = {
+  basic,
+  scarce:read(),
+  benchmark:{...basic, n_aps:256, n_ues:128, serving_aps:12, n_slots:200, seed:32000, n_rbs:32,
+    max_users_per_rb:4, pilot_count:16, pilot_snr_db:4, arrival_rate:0.8, scheduler:'proportional_fair'}
 };
-const schedulerNames = { round_robin: '轮询', proportional_fair: '比例公平' };
-const powerNames = { equal: '等功率', max_min: 'Max-min', max_min_fast: 'Max-min（加速）' };
-const traceLabels = { arrival: '入队', attempt: '发送', delivered: '交付', retry: '待重传', drop_queue: '队列溢出', drop_attempts: '重传用尽' };
-
-let currentResult;
-let calibrationPoints = [];
-let validationPoints = [];
-let browserWorker;
-let browserReady = false;
-
-function format(value, decimals = 0) {
-  return Number.isFinite(value) ? value.toLocaleString('zh-CN', { maximumFractionDigits: decimals }) : '—';
+const titles = {basic:'入门实验', scarce:'资源受限实验', benchmark:'作品集基准', custom:'自定义实验'};
+let result, comparison, reference, worker, active, precomputed = false;
+let view='overview', selectedUser=0, trafficMode='queued';
+const dash='—';
+const fixed=(n,d=2) => Number.isFinite(n) ? n.toFixed(d) : dash;
+const count=n=>n.toLocaleString('zh-CN');
+const pct=n=>Number.isFinite(n) ? fixed(n*100)+'%' : dash;
+const same=(a,b)=>fields.every(e=>a[e.name]===b[e.name]);
+const presetFor=c=>Object.keys(presets).find(k=>same(c,presets[k])) || 'custom';
+function el(tag, text, cls) {
+  const node=document.createElement(tag);
+  if (text!=null) node.textContent=text;
+  if (cls) node.className=cls;
+  return node;
 }
-
-function withUnit(value, unit, decimals = 0) {
-  return Number.isFinite(value) ? `${format(value, decimals)} ${unit}` : '—';
+function icon(id) {
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg');
+  const use=document.createElementNS(ns,'use');
+  svg.setAttribute('aria-hidden','true');
+  use.setAttribute('href','./icons.svg#'+id);
+  svg.append(use);
+  return svg;
 }
-
-function metric(value) {
-  if (value > 0 && value < 0.0005) return '<0.001';
-  return format(value, 3);
+function button(label,action,glyph) {
+  const node=el('button',label);
+  node.type='button';
+  if (glyph) node.prepend(icon(glyph));
+  node.addEventListener('click',action);
+  return node;
 }
-
-function details(id, items) {
-  const content = items.map(([label, value]) => {
-    const row = document.createElement('div');
-    const term = document.createElement('dt');
-    const data = document.createElement('dd');
-    term.textContent = label;
-    data.textContent = value;
-    row.append(term, data);
+function table(headers,rows,label) {
+  const wrap=el('div',null,'scroll');
+  wrap.tabIndex=0;
+  const t=el('table');
+  t.setAttribute('aria-label',label);
+  const head=t.createTHead().insertRow();
+  headers.forEach(h=>head.append(el('th',h)));
+  const body=t.createTBody();
+  for (const cells of rows) {
+    const tr=body.insertRow();
+    for (const cell of cells) tr.insertCell().append(cell);
+  }
+  wrap.append(t);
+  return wrap;
+}
+function details(node,pairs) {
+  node.replaceChildren(...pairs.map(([name,value])=>{
+    const row=el('div');
+    row.append(el('dt',name),el('dd',value));
     return row;
-  });
-  byId(id).replaceChildren(...content);
+  }));
 }
-
-function setPreset(selected) {
-  for (const [field, value] of Object.entries(presets[selected])) form.elements[field].value = value;
-  selectPreset();
+function stats(id,list) {
+  $(id).replaceChildren(...list.map(([title,number,unit,glyph])=>{
+    const stat=el('div',null,'stat');
+    const h=el('h3',title);
+    h.prepend(icon(glyph));
+    stat.append(h,el('b',number),el('small',unit));
+    return stat;
+  }));
 }
-
-function selectPreset() {
-  form.elements.serving_aps.max = form.elements.n_aps.value || '256';
-  for (const button of presetButtons) {
-    const preset = presets[Number(button.dataset.preset)];
-    const match = Object.entries(preset).every(([field, value]) => Number(form.elements[field].value) === value);
-    button.setAttribute('aria-pressed', String(match));
-  }
+function read() {
+  return Object.fromEntries(fields.map(e=>[e.name,e.type==='number' ? (e.value===''?null:e.valueAsNumber) : e.value]));
 }
-
-function optionsForTopology(topology) {
-  const select = byId('topology-user');
-  const all = new Option('全部终端', '');
-  const users = topology.ue_xy.map((_, index) => new Option(`UE ${index + 1}`, String(index)));
-  select.replaceChildren(all, ...users);
-  if (users.length > 32) select.value = '0';
+function applyConfig(config) {
+  for(const e of fields) e.value=config[e.name]??basic[e.name]??'';
+  sync();
 }
-
-function canvasSurface(id) {
-  const canvas = byId(id);
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
-  if (!width || !height) return null;
-  const density = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.round(width * density);
-  canvas.height = Math.round(height * density);
-  const context = canvas.getContext('2d');
-  context.scale(density, density);
-  context.font = '10px system-ui, sans-serif';
-  return { context, width, height };
+function capacity(c) {return Math.min(c.n_ues,c.n_rbs*c.max_users_per_rb)}
+function problem(c) {
+  if (c.serving_aps>c.n_aps) return '协作 AP 数不能超过接入点总数。';
+  if (c.warmup_slots+c.deadline_slots>c.n_slots) return '预热和时限之和不能超过仿真时隙数。';
+  const limit=Math.min(5000,Math.floor(12000000/(c.n_aps*c.n_ues)),Math.floor(6400/c.n_rbs));
+  if (c.n_slots>limit) return '当前规模最多支持 '+limit+' 个时隙，请调低时隙数。';
+  return '';
 }
-
-function drawTopology(topology) {
-  const frame = canvasSurface('topology');
-  if (!frame || !topology.ap_xy.length || !topology.ue_xy.length) return;
-  const { context, width, height } = frame;
-  const coordinates = topology.ap_xy.concat(topology.ue_xy);
-  const xs = coordinates.map(point => point[0]);
-  const ys = coordinates.map(point => point[1]);
-  const side = topology.area_side_m;
-  const minX = side ? 0 : Math.min(...xs), minY = side ? 0 : Math.min(...ys);
-  const dx = side ?? Math.max(1, Math.max(...xs) - minX);
-  const dy = side ?? Math.max(1, Math.max(...ys) - minY);
-  const scale = Math.min((width - 34) / dx, (height - 37) / dy);
-  const left = (width - dx * scale) / 2;
-  const bottom = (height + dy * scale) / 2;
-  const x = value => left + (value - minX) * scale;
-  const y = value => bottom - (value - minY) * scale;
-
-  context.strokeStyle = themes.grid;
-  context.lineWidth = 1;
-  for (let column = 1; column < 5; column++) {
-    context.beginPath();
-    context.moveTo(width * column / 5, 0);
-    context.lineTo(width * column / 5, height);
-    context.stroke();
+function sync() {
+  const c=read();
+  $('preset').value=presetFor(c);
+  $('protection').hidden=c.scheduler!=='protected_pf' && form.elements.wait_threshold.validity.valid;
+  $('capacity').textContent=capacity(c)+' / '+(c.n_ues||0)+' 人';
+  for(const b of all('[data-budget]')) {
+    const target=c.n_ues*Number(b.dataset.budget)/100;
+    const blocks=Math.ceil(target/c.max_users_per_rb);
+    b.disabled=!(blocks>=1 && blocks<=64);
+    b.title=blocks+' 个资源块，最多 '+Math.min(c.n_ues,blocks*c.max_users_per_rb)+' 人';
+    b.setAttribute('aria-pressed', String(target===capacity(c) && !b.disabled));
   }
-  for (let row = 1; row < 5; row++) {
-    context.beginPath();
-    context.moveTo(0, height * row / 5);
-    context.lineTo(width, height * row / 5);
-    context.stroke();
-  }
-
-  const selected = byId('topology-user').value;
-  const selectedUser = selected ? Number(selected) : null;
-  const showAll = topology.ue_xy.length <= 32;
-  const showEdges = selectedUser !== null || showAll;
-  byId('association-legend').hidden = !showEdges;
-  if (showEdges) {
-    context.strokeStyle = themes.edge;
-    context.lineWidth = selectedUser === null ? 1 : 2;
-    context.beginPath();
-    topology.association.forEach((row, ap) => {
-      row.forEach((link, ue) => {
-        if (!link || (selectedUser !== null && selectedUser !== ue)) return;
-        const [apX, apY] = topology.ap_xy[ap];
-        const [ueX, ueY] = topology.ue_xy[ue];
-        context.moveTo(x(apX), y(apY));
-        context.lineTo(x(ueX), y(ueY));
-      });
-    });
-    context.stroke();
-  }
-
-  context.fillStyle = themes.ap;
-  const apSize = topology.ap_xy.length > 64 ? 3 : 5;
-  for (const [pointX, pointY] of topology.ap_xy) {
-    context.fillRect(x(pointX) - apSize / 2, y(pointY) - apSize / 2, apSize, apSize);
-  }
-  context.fillStyle = themes.ue;
-  topology.ue_xy.forEach(([pointX, pointY], index) => {
-    context.beginPath();
-    context.arc(x(pointX), y(pointY), index === selectedUser ? 6 : topology.ue_xy.length > 32 ? 2.5 : 4, 0, 2 * Math.PI);
-    context.fill();
-  });
-  context.fillStyle = themes.tick;
-  context.textAlign = 'right';
-  const scaleLabel = side ? `区域边长 ${format(side)} m` : `图宽 ${format(width / scale)} m`;
-  context.fillText(scaleLabel, width - 8, height - 8);
-}
-
-function drawLine(id, points, { xTitle, yTitle, top, markers = [], xDecimals = 0 }) {
-  const frame = canvasSurface(id);
-  if (!frame || !points.length) return;
-  const { context, width, height } = frame;
-  const plot = { left: 43, right: width - 20, top: 25, bottom: height - 39 };
-  const xs = points.concat(markers).map(point => point[0]);
-  const xmin = Math.min(...xs), xmax = Math.max(...xs);
-  const span = xmax - xmin;
-  const x = value => span ? plot.left + (value - xmin) / span * (plot.right - plot.left) : (plot.left + plot.right) / 2;
-  const y = value => plot.bottom - value / top * (plot.bottom - plot.top);
-
-  context.fillStyle = themes.tick;
-  context.strokeStyle = themes.grid;
-  context.textAlign = 'right';
-  context.textBaseline = 'middle';
-  for (let tick = 0; tick <= 4; tick++) {
-    const value = top * tick / 4;
-    const plotted = y(value);
-    context.beginPath();
-    context.moveTo(plot.left, plotted);
-    context.lineTo(plot.right, plotted);
-    context.stroke();
-    context.fillText(format(value, 2), plot.left - 6, plotted);
-  }
-  context.textAlign = 'center';
-  const divisions = span ? Math.min(4, Math.max(1, Math.round(span))) : 0;
-  for (let tick = 0; tick <= divisions; tick++) {
-    const value = divisions ? xmin + span * tick / divisions : xmin;
-    context.fillText(format(value, xDecimals), x(value), plot.bottom + 11);
-  }
-  context.textAlign = 'left';
-  context.fillText(yTitle, 9, 12);
-  context.textAlign = 'right';
-  context.fillText(xTitle, plot.right, height - 8);
-
-  context.strokeStyle = themes.line;
-  context.fillStyle = themes.line;
-  context.lineWidth = 1.75;
-  context.beginPath();
-  for (const [index, [xValue, yValue]] of points.entries()) {
-    if (index === 0) context.moveTo(x(xValue), y(yValue));
-    else context.lineTo(x(xValue), y(yValue));
-  }
-  context.stroke();
-  if (points.length <= 24) {
-    for (const [xValue, yValue] of points) {
-      context.beginPath();
-      context.arc(x(xValue), y(yValue), 2.5, 0, 2 * Math.PI);
-      context.fill();
-    }
-  }
-  context.fillStyle = themes.validation;
-  for (const [xValue, yValue] of markers) {
-    context.beginPath();
-    context.arc(x(xValue), y(yValue), 3, 0, 2 * Math.PI);
-    context.fill();
+  $('window').textContent=c.deadline_slots>0 ? '统计时隙 '+c.warmup_slots+' 至 '+(c.n_slots-c.deadline_slots)+' 到达的分组。' : '时限为 0，关闭截止统计。';
+  const error=problem(c);
+  $('feedback').textContent=error;
+  const stale=result && (!same(c,result.config) || fields.some(e=>!e.validity.valid));
+  $('download').disabled=!result||!!stale||!!active;
+  $('snapshot').disabled=!result;
+  $('message').hidden=!stale;
+  $('notice').textContent='参数已改动，当前展示上次结果。';
+  $('restore').hidden=false;
+  for (const id of ['start','compare','rerun']) $(id).disabled=!!active;
+  if(result) {
+    $('source').textContent=stale?'待重新运行':precomputed?'预计算示例':'已完成';
+    $('source').classList.toggle('stale',!!stale);
   }
 }
-
-function drawResult() {
-  if (!currentResult) return;
-  const { slots, topology } = currentResult;
-  drawTopology(topology);
-  const points = slots.map(slot => [slot.slot, slot.queued]);
-  const max = Math.max(4, ...points.map(point => point[1]));
-  const step = 10 ** Math.floor(Math.log10(max / 4));
-  const top = 4 * step * Math.ceil(max / (4 * step));
-  drawLine('traffic', points, { xTitle: '时隙', yTitle: '分组数', top });
-  if (calibrationPoints.length) {
-    drawLine('calibration', calibrationPoints, {
-      xTitle: 'SINR（dB）', yTitle: '分组错误率', top: 1, markers: validationPoints, xDecimals: 1,
-    });
+function drawer(open) {
+  if(!narrow.matches) open=false;
+  const wasOpen=document.body.classList.contains('editing');
+  document.body.classList.toggle('editing',open);
+  $('main').inert=open;
+  document.querySelector('.mast').inert=open;
+  if(open) $('close-sidebar').focus();
+  else if(wasOpen) $('open-sidebar').focus();
+}
+function notify(msg) {
+  $('message').hidden=false;
+  $('notice').textContent=msg;
+  $('restore').hidden=!result||same(read(),result.config);
+}
+function draw() {
+  if(result) window.labCharts.draw(result,selectedUser,trafficMode);
+}
+function tab(next) {
+  view=next;
+  for(const b of all('[data-tab]')) {
+    const current=b.dataset.tab===next;
+    $(b.dataset.tab).hidden=!current;
+    if(current) {
+      b.setAttribute('aria-current','page');
+      const nav=b.parentElement;
+      nav.scrollLeft+=b.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.offsetWidth-b.offsetWidth)/2;
+    } else b.removeAttribute('aria-current');
   }
+  if(next==='overview'||next==='physical') draw();
 }
-
-function renderCalibration(calibration) {
-  const mapPoints = points => points
-    .filter(point => Number.isFinite(point.sinr_db) && Number.isFinite(point.observed_bler))
-    .map(point => [point.sinr_db, point.observed_bler]);
-  calibrationPoints = mapPoints(calibration?.calibration ?? []);
-  validationPoints = mapPoints(calibration?.validation ?? []);
-  byId('calibration-section').hidden = !calibrationPoints.length;
-  byId('validation-legend').hidden = !validationPoints.length;
-  if (calibrationPoints.length) {
-    const payload = calibration.waveform?.payload_bits;
-    byId('calibration-caption').textContent = Number.isFinite(payload) ? `AWGN 波形 · 每块 ${payload} bit 有效载荷` : 'AWGN 波形';
+function selectUser(index) {
+  selectedUser=index;
+  $('topology-user').value=String(index);
+  draw();
+}
+function mode(next) {
+  trafficMode=next;
+  for(const b of all('[data-mode]')) b.setAttribute('aria-pressed',String(b.dataset.mode===next));
+  const legend=$('traffic-legend');
+  legend.replaceChildren();
+  for(const [cls,label] of next==='queued'?[['series','时隙末待处理分组']]:[['in','到达'],['series','成功交付']]) {
+    const key=el('span',label);
+    key.prepend(el('i',null,cls));
+    legend.append(key);
   }
+  $('traffic').setAttribute('aria-label',next==='queued'?'时隙结束时的排队包数':'每时隙到达与成功交付包数');
+  draw();
 }
 
-function packetKey(event) { return `${event.ue}:${event.packet}`; }
-
-function renderTrace(events) {
-  const packet = byId('replay-packet').value;
-  const filtered = packet ? events.filter(event => packetKey(event) === packet) : events;
-  const preview = filtered.slice(0, 18);
-  byId('replay-note').textContent = `显示 ${preview.length} / ${filtered.length} 条事件，导出结果包含 ${events.length} 条记录。`;
-  const rows = preview.map(event => {
-    const row = document.createElement('tr');
-    const values = [event.slot, `UE ${event.ue + 1}`, event.packet, traceLabels[event.event] ?? event.event,
-      event.rb ?? '—', event.attempt ?? '—'];
-    for (const value of values) row.insertCell().textContent = value;
-    return row;
-  });
-  byId('replay-rows').replaceChildren(...rows);
-}
-
-function optionsForTrace(events) {
-  byId('replay-section').hidden = !events.length;
-  const packets = new Map(events.map(event => [packetKey(event), `UE ${event.ue + 1} / 包 ${event.packet}`]));
-  const choices = [...packets].map(([key, label]) => new Option(label, key));
-  byId('replay-packet').replaceChildren(new Option('全部记录', ''), ...choices);
-  renderTrace(events);
-}
-
-function renderResult(result) {
-  currentResult = result;
-  const { config, summary, topology } = result;
-  const strategy = [schedulerNames[config.scheduler], powerNames[config.power_policy]].filter(Boolean).join(' / ');
-  byId('scenario-summary').textContent = `${config.n_aps} AP / ${config.n_ues} UE · ${config.n_slots} 时隙 · 种子 ${config.seed} · ${strategy}`;
-  byId('goodput').textContent = metric(summary.throughput_mbps);
-  byId('p5').textContent = metric(summary.p5_user_mbps);
-  byId('delay').textContent = metric(summary.p95_delay_ms);
-  byId('drops').textContent = Number.isFinite(summary.drop_rate) ? metric(100 * summary.drop_rate) : '—';
-  details('delivery-details', [
-    ['成功交付', format(summary.delivered_packets)], ['待处理分组', format(summary.pending_packets)],
-    ['发送尝试', format(summary.attempts)], ['重传次数', format(summary.retransmissions)],
-    ['每终端平均队列', withUnit(summary.mean_queue_packets, '包', 2)], ['平均 SINR', withUnit(summary.mean_sinr_db, 'dB', 2)],
-    ['信道估计 NMSE', metric(summary.csi_nmse)],
+function overview() {
+  const {config:c,summary:s}=result;
+  stats('metrics',[
+    ['系统吞吐',fixed(s.throughput_mbps,3),'Mbps','gauge'],
+    ['终端吞吐 P5',fixed(s.p5_user_mbps*1000,2),'kbps','users'],
+    ['交付时延 P95',fixed(s.p95_delay_ms,1),'ms','timer'],
+    ['丢包率',s.arrived_packets?fixed(s.drop_rate*100):dash,'%','triangle-alert']
   ]);
-  const runtime = [
-    ['仿真耗时', withUnit(summary.runtime_seconds, 's', 3)], ['时隙决策 P95', withUnit(summary.decision_p95_ms, 'ms', 3)],
-    ['仿真时隙 / 秒', summary.runtime_seconds > 0 ? format(config.n_slots / summary.runtime_seconds, 0) : '—'],
-    ['复现指纹', typeof result.fingerprint === 'string' ? result.fingerprint.slice(0, 12) : '—'],
-  ];
-  if (Number.isFinite(summary.peak_rss_mb)) runtime.push(['进程峰值内存', withUnit(summary.peak_rss_mb, 'MiB', 1)]);
-  details('runtime-details', runtime);
-  optionsForTopology(topology);
-  renderCalibration(result.calibration);
-  optionsForTrace(result.trace ?? []);
-  byId('placeholder').hidden = true;
-  byId('results').hidden = false;
-  byId('download').disabled = false;
-  drawResult();
+  $('arrivals').textContent='共到达 '+count(s.arrived_packets)+' 包';
+  const items=[['成功交付',s.delivered_packets,'delivered'],['期末排队',s.pending_packets,'queue'],
+    ['队列溢出',s.queue_overflows,'overflow'],['重试用尽',s.exhausted_retries,'exhausted']];
+  const stack=$('breakdown');
+  stack.replaceChildren();
+  stack.hidden=!s.arrived_packets;
+  $('distribution').replaceChildren(...items.map(([name,n,cls])=>{
+    const item=el('span',null,'key');
+    const swatch=el('i',null,cls);
+    item.append(swatch,name,el('strong',count(n)),pct(n/s.arrived_packets));
+    if(n) {
+      const segment=el('span',null,cls);
+      segment.style.flexGrow=n;
+      segment.title=name+' '+count(n)+' 包';
+      stack.append(segment);
+    }
+    return item;
+  }));
+  const deadline=$('deadline');
+  deadline.replaceChildren(icon('timer'));
+  if(c.deadline_slots) {
+    deadline.append(c.deadline_slots+' ms 内交付率',el('strong',pct(s.deadline_rate)),
+      '· '+count(s.deadline_delivered)+' / '+count(s.cohort_arrivals)+' 包');
+  } else deadline.append('截止交付统计已关闭');
+  const open=button(s.zero_grant_users+' 个活跃终端未获调度',()=>tab('terminals'));
+  open.append(icon('chevron-right'));
+  open.className='plain';
+  deadline.append(open);
+  $('topology-user').replaceChildren(...result.users.map(u=>new Option('UE '+(u.ue+1),u.ue)));
+  selectedUser=Math.min(selectedUser,c.n_ues-1);
+  $('topology-user').value=String(selectedUser);
+  archive();
+}
+const measures=[
+  ['系统吞吐 (Mbps)','throughput_mbps',1,3],
+  ['终端 P5 (kbps)','p5_user_mbps',1000,3],
+  ['交付 P95 (ms)','p95_delay_ms',1,2],
+  ['丢包率 (%)','drop_rate',100,2],
+  ['期末排队 (包)','pending_packets',1,0],
+  ['按时交付率 (%)','deadline_rate',100,2],
+  ['Jain 公平指数','jain_index',1,4],
+  ['零授权终端 (人)','zero_grant_users',1,0],
+  ['零交付终端 (人)','zero_delivery_users',1,0],
+  ['决策 P95 (ms)','decision_p95_ms',1,3]
+];
+function measureRows(summaries,definitions) {
+  return definitions.map(([label,key,factor,digits])=>[label,...summaries.map(s=>{
+    if(s[key]==null || (key==='drop_rate' && s.arrived_packets===0)) return dash;
+    return fixed(s[key]*factor,digits);
+  })]);
+}
+function archive() {
+  $('reference').hidden=!(reference && same(result.config,presets.benchmark));
+  if($('reference').hidden) return;
+  $('archive').replaceChildren(table(['指标','当前运行','归档种子 32000','10 个种子均值'],
+    measureRows([result.summary,reference.summary,reference.means],measures.slice(0,4)),'PF 等功率压力基准'),
+    el('p','固定密度压力场景，归档种子 32000 至 32009，每次 200 个时隙。','muted'));
+}
+function comparisonPlot() {
+  const plot=el('section',null,'compare-plot');
+  const head=el('div',null,'row');
+  const select=el('select');
+  select.setAttribute('aria-label','对比指标');
+  const choices=measures.filter(([,key])=>comparison.every(r=>r.summary[key]!=null &&
+    (key!=='drop_rate'||r.summary.arrived_packets>0)));
+  select.replaceChildren(...choices.map(([title],i)=>new Option(title,i)));
+  head.append(el('h3','指标对比'),select);
+  select.onchange=()=>{
+    const [,key,factor,digits]=choices[Number(select.value)];
+    const values=comparison.map(r=>r.summary[key]*factor);
+    const peak=Math.max(...values);
+    plot.replaceChildren(head,...comparison.map((r,i)=>{
+      const row=el('div',null,'measure-bar');
+      const track=el('div'),fill=el('i');
+      fill.style.width=peak ? (100*values[i]/peak)+'%' : '0%';
+      track.append(fill);
+      row.append(policies[r.config.scheduler],track,el('strong',fixed(values[i],digits)));
+      return row;
+    }));
+  };
+  select.onchange();
+  return plot;
+}
+function compareView() {
+  const content=$('comparison-content');
+  content.replaceChildren();
+  $('paired').textContent=comparison.length===3 ? '相同拓扑、业务、信道和种子 · '+power[result.config.power_policy]+' · 等待保护阈值 '+result.config.wait_threshold+' 个时隙' : '本次只运行了 '+policies[result.config.scheduler]+'。';
+  if(comparison.length!==3) return;
+  const rows=measureRows(comparison.map(r=>r.summary),measures);
+  rows.push(['查看单次结果',...comparison.map(r=>{
+    const b=button('实验总览',()=>{
+      if($('download').disabled) return notify('当前配置未运行，请先恢复参数或完成仿真。');
+      applyConfig(r.config);
+      present(r,comparison,precomputed,'overview');
+    },'arrow-up-right');
+    b.className='plain';
+    return b;
+  })]);
+  const [rr,pf,protectedPF]=comparison.map(r=>r.summary);
+  const diff=pf.throughput_mbps-rr.throughput_mbps;
+  const text='PF 相较轮询的吞吐差为 '+(diff>0?'+':'')+fixed(diff,3)+' Mbps。加入等待保护后，零授权终端从 '+pf.zero_grant_users+' 人变为 '+protectedPF.zero_grant_users+' 人，零交付终端从 '+pf.zero_delivery_users+' 人变为 '+protectedPF.zero_delivery_users+' 人。';
+  content.append(el('p',text,'insight'),comparisonPlot(),table(['指标',...Object.values(policies)],rows,'调度策略对比'),
+    el('p','单种子实验 · 零授权和零交付仅统计有业务的终端。缺失值表示未启用、样本不足或没有实测计时。','muted'));
+}
+function terminals() {
+  const s=result.summary;
+  stats('fairness',[
+    ['Jain 公平指数',fixed(s.jain_index,3),'','gauge'],['零授权终端',s.zero_grant_users,'人','clock-3'],
+    ['零交付终端',s.zero_delivery_users,'人','package-open'],['用户 NMSE P95',fixed(s.user_nmse_p95,3),'','activity']
+  ]);
+  const key=$('sort').value;
+  const sign=['ue','throughput_mbps'].includes(key)?1:-1;
+  const rows=[...result.users].sort((a,b)=>sign*(a[key]-b[key])).map(u=>{
+    const b=button('UE '+(u.ue+1),()=>{tab('overview');selectUser(u.ue)},'focus');
+    b.className='plain';
+    b.title='查看服务关联';
+    return [b,fixed(u.throughput_mbps*1000,2),u.grants+' / '+u.eligible_slots,pct(u.grants/u.eligible_slots),
+      u.max_wait_slots,u.delivered,u.dropped,u.queued,fixed(u.csi_nmse,3)];
+  });
+  $('user-list').replaceChildren(table(['终端','吞吐 (kbps)','授权 / 有包时隙','获调度率','最长未授权 (ms)','交付','丢包','待处理','NMSE'],rows,'终端明细'));
 }
 
-function readConfig() {
-  const data = {};
-  for (const control of form.elements) {
-    if (!control.name || control.value === '') continue;
-    data[control.name] = control.type === 'number' ? control.valueAsNumber : control.value;
+const outcomes={direct:'直接成功',retried:'重传成功',drop_queue:'队列溢出',drop_attempts:'重试用尽'};
+const events={arrival:'到达',attempt:'发送',retry:'待重传',delivered:'交付',drop_queue:'队列溢出',drop_attempts:'重试用尽'};
+function packets(reset=false) {
+  const info=result.trace_info;
+  const groups=new Map();
+  for(const event of result.trace) {
+    const id=event.ue+'-'+event.packet;
+    if(!groups.has(id)) groups.set(id,[]);
+    groups.get(id).push(event);
   }
-  return data;
+  if(reset) {
+    const options=Object.keys(outcomes).filter(k=>info.outcomes[k]>0);
+    $('outcome').replaceChildren(new Option('全部结局','all'),...options.map(k=>new Option(outcomes[k]+' · '+info.outcomes[k],k)));
+    $('outcome').disabled=!groups.size;
+  }
+  $('sample').textContent=groups.size ?
+    '完整样本 '+info.sampled_packets+' 包 / 已结束 '+count(info.completed_packets)+' 包 · '+info.event_count+' 条事件 · 按结局抽样' :
+    '暂无已经交付或丢弃的完整分组。';
+  const list=el('div'),detail=el('div');
+  list.id='samples';
+  detail.id='events';
+  $('packet-list').replaceChildren(list,detail);
+  for(const group of groups.values()) {
+    const first=group[0],last=group.at(-1);
+    const outcome=last.event==='delivered'?(last.attempt===1?'direct':'retried'):last.event;
+    if($('outcome').value!=='all'&&$('outcome').value!==outcome) continue;
+    const label='UE '+(first.ue+1)+' · 包 '+first.packet;
+    const btn=button(label,()=>{
+      for(const b of list.children) b.setAttribute('aria-pressed',String(btn===b));
+      const tl=el('ol');
+      for(const ev of group) {
+        const li=el('li');
+        li.append(el('span','时隙 '+ev.slot),el('strong',events[ev.event]));
+        if(ev.attempt) li.append(el('span','第 '+ev.attempt+' 次 · RB '+ev.rb));
+        if(ev.sinr_db!=null) li.append(el('span','SINR '+fixed(ev.sinr_db)+' dB'));
+        tl.append(li);
+      }
+      detail.replaceChildren(el('h3',label+' · '+outcomes[outcome]+' · '+(last.slot-first.slot+1)+' ms'),tl);
+    });
+    btn.append(el('small',outcomes[outcome]));
+    list.append(btn);
+  }
+  list.firstElementChild?.click();
+}
+function physical() {
+  const {summary:s,calibration:k}=result;
+  $('calibration-note').textContent=k.calibration.length+' 个校准点 · '+k.validation.length+' 个独立验证点';
+  details($('radio'),[
+    ['平均信干噪比 (dB)',fixed(s.mean_sinr_db)],['全网信道误差 NMSE',fixed(s.csi_nmse,5)],
+    ['归一化平均发射功率',fixed(s.mean_tx_power,4)],['发送尝试 / 重传',count(s.attempts)+' / '+count(s.retransmissions)],
+    ['每终端平均队长 (包)',fixed(s.mean_queue_packets)],['负载 (bit)',k.waveform.payload_bits]
+  ]);
+  details($('runtime'),[
+    ['计算环境',precomputed?'预计算示例':browser?'浏览器 Pyodide':'本机 Python'],
+    ['仿真耗时 (s)',fixed(s.runtime_seconds,3)],['决策 P50 (ms)',fixed(s.decision_p50_ms,3)],
+    ['决策 P95 (ms)',fixed(s.decision_p95_ms,3)],['决策 P99 (ms)',fixed(s.decision_p99_ms,3)],
+    ['每秒仿真时隙',s.runtime_seconds?fixed(result.config.n_slots/s.runtime_seconds,1):dash]
+  ]);
+}
+function present(current,runs,example,next) {
+  result=current;
+  comparison=runs;
+  precomputed=example;
+  const c=current.config;
+  const base=presetFor(c);
+  $('name').textContent=titles[base];
+  $('scenario-summary').textContent=c.n_aps+' AP · '+c.n_ues+' UE · '+c.n_slots+' 时隙 · '+policies[c.scheduler]+' / '+power[c.power_policy]+' · 种子 '+c.seed;
+  $('empty').hidden=true;
+  $('workspace').hidden=false;
+  overview();
+  compareView();
+  terminals();
+  packets(true);
+  physical();
+  tab(next);
+  sync();
 }
 
-function runInBrowser(payload) {
-  const worker = browserWorker ??= new Worker('./runtime/browser-worker.js');
-  return new Promise((resolve, reject) => {
-    const failWorker = message => {
-      clearTimeout(timeout);
+function browserRun(payload,signal) {
+  worker??=new Worker('./runtime/browser-worker.js?v=2');
+  return new Promise((resolve,reject)=>{
+    function fail(message) {
       worker.terminate();
-      browserWorker = undefined;
-      browserReady = false;
-      reject(new Error(message));
-    };
-    const timeout = setTimeout(() => failWorker('仿真等待超时。请检查网络，或减少场景规模后重试。'), 120_000);
-    worker.onerror = () => failWorker('浏览器未能启动仿真线程，请刷新后重试。');
-    worker.onmessage = ({ data }) => {
+      worker=null;
+      finish({error:message});
+    }
+    const timeout=setTimeout(()=>fail('计算超时，请减少时隙或资源块。'),180000);
+    const cancel=()=>fail('已停止运行。');
+    function finish(data) {
       clearTimeout(timeout);
-      if (data.error) {
-        reject(new Error(data.error));
-      } else {
-        browserReady = true;
-        resolve(data.result);
-      }
-    };
+      signal.removeEventListener('abort',cancel);
+      if(data.error) reject(new Error(data.error));
+      else resolve(data.result);
+    }
+    signal.addEventListener('abort',cancel,{once:true});
+    worker.onerror=()=>fail('计算线程加载失败，请检查网络后重试。');
+    worker.onmessage=({data})=>finish(data);
     worker.postMessage(payload);
   });
 }
-
-async function runOnServer(payload) {
-  const response = await fetch('/api/run', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload,
-  });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error ?? '仿真请求失败。');
-  return result;
+async function localRun(payload,signal) {
+  const response=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,signal});
+  const json=await response.json();
+  if(!response.ok) throw new Error(json.error||'本机计算失败。');
+  return json;
 }
-
-async function run() {
-  if (start.disabled || !form.reportValidity()) return;
-  start.disabled = true;
-  start.textContent = '正在运行';
-  byId('workspace').setAttribute('aria-busy', 'true');
-  const state = byId('run-state');
-  state.dataset.error = 'false';
-  state.textContent = browserMode && !browserReady ? '首次运行正在加载浏览器计算环境…' : '计算接收信号并推进业务队列…';
-  try {
-    const payload = JSON.stringify(readConfig());
-    const result = await (browserMode ? runInBrowser(payload) : runOnServer(payload));
-    renderResult(result);
-    state.textContent = '运行完成，结果可导出。';
-  } catch (error) {
-    state.dataset.error = 'true';
-    state.textContent = !browserMode && error instanceof TypeError ? '连接失败，请确认本地仿真服务已启动。' : error.message;
-  } finally {
-    byId('workspace').setAttribute('aria-busy', 'false');
-    start.disabled = false;
-    start.textContent = '运行仿真';
-  }
-}
-
-function exportResult() {
-  if (!currentResult) return;
-  const report = new Blob([JSON.stringify(currentResult, null, 2)], { type: 'application/json' });
-  const name = currentResult.fingerprint?.slice(0, 12) ?? currentResult.config.seed;
-  const url = URL.createObjectURL(report);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `cellfree-ofdm-${name}.json`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-async function initialize() {
-  const indicator = byId('service-state');
-  const dot = indicator.firstElementChild;
-  if (browserMode) {
-    byId('portfolio-link').hidden = false;
-    indicator.dataset.state = 'ready';
-    indicator.replaceChildren(dot, '浏览器计算');
-    try {
-      const response = await fetch('./runtime/example.json');
-      if (!response.ok) throw new Error();
-      const example = await response.json();
-      if (!currentResult && !start.disabled) {
-        renderResult(example);
-        byId('run-state').textContent = '已载入预计算示例。点击运行可按当前参数重新仿真。';
-      }
-    } catch {
-      if (!currentResult && !start.disabled) byId('run-state').textContent = '点击运行开始仿真。';
-    }
+async function run(multiple) {
+  if(active) return;
+  if(!form.checkValidity()||problem(read())) {
+    drawer(true);
+    form.reportValidity();
+    sync();
     return;
   }
+  const c=read();
+  const jobs=multiple?Object.keys(policies):[c.scheduler];
+  active=new AbortController();
+  drawer(false);
+  window.scrollTo(0,0);
+  sync();
+  $('workspace').setAttribute('aria-busy','true');
+  $('progress').hidden=false;
+  const runs=[];
+  let issue;
   try {
-    const response = await fetch('/api/health');
-    const result = await response.json();
-    if (!response.ok || !result.ok) throw new Error('offline');
-    indicator.dataset.state = 'ready';
-    indicator.replaceChildren(dot, '仿真服务已连接');
-    if (!currentResult && !start.disabled) await run();
-  } catch {
-    indicator.dataset.state = 'offline';
-    indicator.replaceChildren(dot, '仿真服务未连接');
+    for(const scheduler of jobs) {
+      const task=JSON.stringify({...c,scheduler});
+      $('phase').textContent=(browser&&!worker?'首次加载计算环境 · ':'正在计算 · ')+policies[scheduler]+'  '+(runs.length+1)+' / '+jobs.length;
+      const r=await (browser?browserRun:localRun)(task,active.signal);
+      if(active.signal.aborted) throw new Error('已停止运行。');
+      runs.push(r);
+    }
+    present(runs.find(r=>r.config.scheduler===c.scheduler),runs,false,multiple?'comparison':'overview');
+  } catch(error) {
+    issue=active.signal.aborted?(browser?'已停止仿真。':'已停止等待。本机当前计算可能仍在收尾。'):
+      error instanceof TypeError?'计算连接失败，请检查服务或网络。':error.message;
+  } finally {
+    active=null;
+    $('progress').hidden=true;
+    $('workspace').setAttribute('aria-busy','false');
+    sync();
+    if(issue) notify(issue);
   }
 }
+function modal(title,...nodes) {
+  $('modal-title').textContent=title;
+  $('modal-body').replaceChildren(...nodes);
+  $('modal').showModal();
+}
+function snapshot() {
+  const c=result.config,dl=el('dl');
+  details(dl,[
+    ['接入点 / 终端',c.n_aps+' / '+c.n_ues],['区域边长',fixed(result.topology.area_side_m,1)+' m'],
+    ['时隙 / 随机种子',c.n_slots+' / '+c.seed],['调度 / 功率',policies[c.scheduler]+' / '+power[c.power_policy]],
+    ['等待保护阈值',c.wait_threshold+' 个时隙'],['协作接入点 / 导频数',c.serving_aps+' / '+c.pilot_count],
+    ['资源块 × 每块人数',c.n_rbs+' × '+c.max_users_per_rb],['导频信噪比',c.pilot_snr_db+' dB'],
+    ['业务量',c.arrival_rate+' 包 / UE / 时隙'],['队列容量 / 最多发送',c.queue_capacity+' 包 / '+c.max_attempts+' 次'],
+    ['预热 / 交付时限',c.deadline_slots?c.warmup_slots+' / '+c.deadline_slots+' ms':'关闭'],['结果指纹',result.fingerprint]
+  ]);
+  modal('本次结果的运行参数',dl);
+}
+function download(name,data,type) {
+  const url=URL.createObjectURL(new Blob([data],{type}));
+  const a=el('a');
+  a.href=url;
+  a.download='cellfree-'+result.config.seed+'-'+result.fingerprint.slice(0,8)+'-'+name;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+  $('modal').close();
+}
+function csv(rows) {
+  const keys=Object.keys(rows[0]);
+  return '\uFEFF'+[keys.join(','),...rows.map(row=>keys.map(k=>JSON.stringify(row[k]??'')).join(','))].join('\r\n');
+}
+function exportsForRun() {
+  const list=[
+    button('本次完整结果 · JSON',()=>download('run.json',JSON.stringify(result,null,2),'application/json'),'file-json'),
+    button('逐终端明细 · CSV',()=>download('users.csv',csv(result.users.map(u=>({...u,ue_display:u.ue+1}))),'text/csv;charset=utf-8'),'file-spreadsheet'),
+    button('逐时隙统计 · CSV',()=>download('slots.csv',csv(result.slots),'text/csv;charset=utf-8'),'file-spreadsheet')
+  ];
+  if(comparison.length===3) list.unshift(
+    button('三种调度对比 · CSV',()=>download('comparison.csv',csv(comparison.map(r=>({...r.config,...r.summary}))),'text/csv;charset=utf-8'),'file-spreadsheet'),
+    button('三次完整实验 · JSON',()=>download('comparison.json',JSON.stringify({config:result.config,runs:comparison}),'application/json'),'file-json'));
+  modal('导出结果',el('p',$('source').textContent+' · '+$('scenario-summary').textContent),...list);
+}
+async function importConfig() {
+  const file=$('file').files[0];
+  $('file').value='';
+  if(!file) return;
+  const previous=read();
+  try {
+    if(file.size>15000000) throw new Error();
+    const data=JSON.parse(await file.text());
+    const config=data.config??data;
+    if(!config||Object.keys(basic).some(k=>!(k in config)&&!['wait_threshold','warmup_slots','deadline_slots','area_side_m'].includes(k))) throw new Error();
+    for(const [k,v] of Object.entries(config)) {
+      if(['queue_capacity','max_attempts','trace_limit'].includes(k)&&v===({queue_capacity:32,max_attempts:4,trace_limit:100})[k]) continue;
+      if(!Object.hasOwn(basic,k)) throw new Error();
+      if(k==='area_side_m'&&v===null) continue;
+      if((k==='scheduler'||k==='power_policy')?typeof v!=='string':!Number.isFinite(v)) throw new Error();
+    }
+    applyConfig(config);
+    if(!form.checkValidity()||problem(read())) throw new Error();
+    $('feedback').textContent='已载入配置 · '+file.name;
+  } catch {
+    applyConfig(previous);
+    $('feedback').textContent='配置不完整或超出实验台范围，请检查导出的 JSON。';
+  }
+}
+function help() {
+  const definitions=[
+    ['发送名额与授权','一个时隙是 1 ms。名额由资源块数与每块容纳人数决定，每人每个时隙最多发送一次。获得授权表示有机会发包。'],
+    ['调度策略','轮询按顺序分配机会。比例公平兼顾当前预计传输成功率和历史服务量。等待保护会优先考虑连续等待达到阈值的终端，名额不足时仍可能延后。'],
+    ['吞吐与公平性','吞吐只累计有效负载。P5 是所有终端吞吐的第 5 百分位，包含零交付终端。Jain 指数越接近 1，终端吞吐越均匀。'],
+    ['队列与时延','交付时延 P95 只统计成功送达的包。丢包率用队列溢出与重试用尽的数量除以到达量，结束时仍在排队的包单独列出。'],
+    ['按时交付率','分母是预热后、且有足够追踪时间的全部到达包。到达当个时隙计为第 1 ms。预热只用于截止统计，其余指标覆盖整个仿真时段。'],
+    ['信道和计算','NMSE 衡量信道估计误差。仿真采用块平坦信道、固定编码、理想同步的 OFDM 校准与简化重传。决策耗时只计调度和功控。结果用于模型内对比。']
+  ];
+  modal('指标说明',...definitions.flatMap(([title,text])=>[el('h3',title),el('p',text)]));
+}
 
-for (const button of presetButtons) button.addEventListener('click', () => setPreset(Number(button.dataset.preset)));
-form.addEventListener('input', selectPreset);
-form.addEventListener('invalid', event => {
-  const folded = event.target.closest('details');
-  if (folded) folded.open = true;
-}, true);
-form.addEventListener('submit', event => {
-  event.preventDefault();
-  void run();
+form.addEventListener('submit',e=>{e.preventDefault();void run(false)});
+form.addEventListener('input',e=>{if(e.target.name) sync()});
+form.addEventListener('invalid',e=>{
+  const details=e.target.closest('details');
+  if(details) details.open=true;
+  if(e.target.name==='wait_threshold') $('protection').hidden=false;
+},true);
+$('preset').onchange=()=>{if(presets[$('preset').value]) applyConfig(presets[$('preset').value])};
+$('reset').onclick=()=>applyConfig(presets.scarce);
+$('restore').onclick=()=>applyConfig(result.config);
+$('import').onclick=()=>$('file').click();
+$('file').onchange=importConfig;
+$('download').onclick=exportsForRun;
+$('snapshot').onclick=snapshot;
+$('help').onclick=help;
+$('dismiss').onclick=()=>$('modal').close();
+$('open-sidebar').onclick=()=>drawer(true);
+$('close-sidebar').onclick=()=>drawer(false);
+narrow.addEventListener('change',()=>drawer(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape' && !$('modal').open) drawer(false)});
+document.addEventListener('pointerdown',e=>{
+  if(document.body.classList.contains('editing') && e.clientX>$('sidebar').getBoundingClientRect().right) drawer(false);
 });
-byId('download').addEventListener('click', exportResult);
-byId('topology-user').addEventListener('change', () => drawTopology(currentResult.topology));
-byId('replay-packet').addEventListener('change', () => renderTrace(currentResult.trace ?? []));
-const chartObserver = new ResizeObserver(drawResult);
-for (const id of ['topology', 'traffic', 'calibration']) chartObserver.observe(byId(id));
-selectPreset();
-void initialize();
+for(const b of all('[data-budget]')) b.onclick=()=>{
+  const c=read();
+  form.elements.n_rbs.value=Math.ceil(c.n_ues*Number(b.dataset.budget)/100/c.max_users_per_rb);
+  sync();
+};
+for(const b of all('[data-tab]')) b.onclick=()=>tab(b.dataset.tab);
+for(const b of all('[data-mode]')) b.onclick=()=>mode(b.dataset.mode);
+$('topology-user').onchange=e=>selectUser(Number(e.target.value));
+window.labCharts.onPick(selectUser);
+$('sort').onchange=terminals;
+$('outcome').onchange=()=>packets();
+$('compare').onclick=$('rerun').onclick=()=>run(true);
+$('cancel').onclick=()=>active?.abort();
+
+async function init() {
+  sync();
+  mode('queued');
+  $('portfolio').hidden=!browser;
+  $('service').textContent=browser?'浏览器计算':'本机计算';
+  try {
+    const data=await (await fetch('./example.json?v=2')).json();
+    reference=data.benchmark;
+    presets.benchmark={...basic,...reference.config};
+    if(!result&&!active) present(data.runs[1],data.runs,true,'overview');
+    else if(result) archive();
+  } catch (error) {
+    console.error(error);
+    if(!result) $('empty').textContent='示例未加载，可直接运行仿真。';
+  }
+}
+void init();

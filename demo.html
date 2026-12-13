@@ -3,144 +3,162 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light">
   <title>Cell-Free OFDM · 上行通信实验台</title>
-  <link rel="stylesheet" href="./workbench.css">
-  <script src="./workbench.js" defer></script>
+  <link rel="icon" type="image/png" href="./lab.png">
+  <link rel="stylesheet" href="./workbench.css?v=2">
+  <script src="./charts.js?v=2" defer></script>
+  <script src="./workbench.js?v=2" defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="shell masthead">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-        <span>Cell-Free OFDM</span>
-      </div>
-      <div class="header-tools">
-        <a id="portfolio-link" class="portfolio-link" href="./index.html" hidden>作品集</a>
-        <p id="service-state" class="service-state" role="status" data-state="checking"><span></span>连接仿真服务</p>
-      </div>
+  <header class="mast">
+    <div class="brand"><span class="mark"><svg aria-hidden="true"><use href="./icons.svg#radio-tower"></use></svg></span>Cell-Free OFDM<span class="product">上行通信实验台</span></div>
+    <div class="tools">
+      <span id="service" role="status">正在连接</span>
+      <a id="portfolio" href="./index.html" hidden>作品集 <svg aria-hidden="true"><use href="./icons.svg#arrow-up-right"></use></svg></a>
+      <button class="plain" id="help" title="指标说明" aria-label="指标说明"><svg aria-hidden="true"><use href="./icons.svg#circle-help"></use></svg><span>指标说明</span></button>
     </div>
   </header>
-
-  <main class="shell">
-    <div class="brief">
-      <div>
-        <h1>上行通信实验台</h1>
-        <p>配置接入点、终端与业务负载，跟踪调度、接收和分组交付的表现。</p>
-      </div>
-      <button id="download" class="secondary download" type="button" disabled>导出结果 JSON</button>
-    </div>
-
-    <div class="layout">
-      <aside>
-        <form id="scenario" class="panel controls">
-          <h2>场景配置</h2>
-          <fieldset class="presets">
-            <legend>预设规模</legend>
-            <button type="button" data-preset="0" aria-pressed="true">16 / 8</button>
-            <button type="button" data-preset="1" aria-pressed="false">64 / 32</button>
-            <button type="button" data-preset="2" aria-pressed="false">256 / 128</button>
-          </fieldset>
-          <div class="fields">
-            <label>接入点 AP<input name="n_aps" type="number" min="1" max="256" value="16" required></label>
-            <label>终端 UE<input name="n_ues" type="number" min="1" max="128" value="8" required></label>
-            <label>时隙数<input name="n_slots" type="number" min="1" max="5000" value="160" required></label>
-            <label>随机种子<input name="seed" type="number" min="0" max="4294967295" value="2026" required></label>
+  <div class="shell">
+    <aside id="sidebar" aria-label="实验配置">
+      <form id="scenario">
+        <div class="row side-head">
+          <h2><svg aria-hidden="true"><use href="./icons.svg#sliders-horizontal"></use></svg>实验配置</h2>
+          <div class="tools">
+            <button id="reset" type="button" class="plain" title="恢复默认配置" aria-label="恢复默认配置"><svg aria-hidden="true"><use href="./icons.svg#rotate-ccw"></use></svg></button>
+            <button id="close-sidebar" type="button" class="plain mobile" aria-label="关闭配置"><svg aria-hidden="true"><use href="./icons.svg#x"></use></svg></button>
           </div>
-          <label>调度策略
-            <select name="scheduler"><option value="round_robin" selected>轮询（RR）</option><option value="proportional_fair">比例公平（PF）</option></select>
-          </label>
-          <label>功率控制
-            <select name="power_policy">
-              <option value="equal" selected>等功率</option>
-              <option value="max_min">Max-min</option>
-              <option value="max_min_fast">Max-min（加速）</option>
+        </div>
+        <div class="parameters">
+          <label>实验场景
+            <select id="preset">
+              <option value="basic">入门实验 · 16 AP / 8 UE</option>
+              <option value="scarce" selected>资源受限 · 64 AP / 32 UE</option>
+              <option value="benchmark">作品集基准 · 256 AP / 128 UE</option>
+              <option value="custom">自定义场景</option>
             </select>
           </label>
-          <details class="wireless">
-            <summary>无线资源与业务负载</summary>
+          <div class="fields">
+            <label>接入点 AP<input name="n_aps" type="number" min="1" max="256" value="64" required></label>
+            <label>终端 UE<input name="n_ues" type="number" min="1" max="128" value="32" required></label>
+            <label>仿真时隙<input name="n_slots" type="number" min="1" max="5000" value="500" required></label>
+            <label>随机种子<input name="seed" type="number" min="0" max="4294967295" value="32000" required></label>
+          </div>
+          <section class="side-section">
+            <h3>调度与功率</h3>
+            <label>调度策略<select name="scheduler">
+              <option value="round_robin">轮询 RR</option>
+              <option value="proportional_fair" selected>比例公平 PF</option>
+              <option value="protected_pf">等待保护 PF</option>
+            </select></label>
+            <label id="protection" hidden>优先等待阈值（时隙）<input name="wait_threshold" type="number" min="1" max="5000" value="16" required></label>
+            <label>功率控制<select name="power_policy"><option value="equal">等功率</option><option value="max_min">Max-min</option><option value="max_min_fast">Max-min（加速）</option></select></label>
+            <div class="row capacity"><label for="resource">发送名额 / 时隙</label><strong id="capacity"></strong></div>
+            <div class="seg" id="budgets" role="group" aria-label="资源预算">
+              <button type="button" data-budget="25">25%</button><button type="button" data-budget="50">50%</button>
+              <button type="button" data-budget="75">75%</button><button type="button" data-budget="100">100%</button>
+            </div>
+          </section>
+          <details><summary>无线资源与业务 <svg aria-hidden="true"><use href="./icons.svg#chevron-down"></use></svg></summary>
             <div class="fields">
-              <label>服务 AP / UE<input name="serving_aps" type="number" min="1" max="256" value="4" required></label>
-              <label>资源块 / 时隙<input name="n_rbs" type="number" min="1" max="64" value="6" required></label>
-              <label>最大 UE / 资源块<input name="max_users_per_rb" type="number" min="1" max="8" value="3" required></label>
+              <label>协作 AP 数<input name="serving_aps" type="number" min="1" max="256" value="8" required></label>
+              <label>资源块数<input name="n_rbs" id="resource" type="number" min="1" max="64" value="4" required></label>
+              <label>每块最多 UE<input name="max_users_per_rb" type="number" min="1" max="8" value="4" required></label>
               <label>正交导频数<input name="pilot_count" type="number" min="1" max="512" value="8" required></label>
-              <label>导频 SNR（dB）<input name="pilot_snr_db" type="number" min="-20" max="60" step="any" value="12" required></label>
-              <label>包 / UE / 时隙<input name="arrival_rate" type="number" min="0" max="10" step="any" value="0.45" required></label>
-              <label class="field-wide">区域边长（m）<input name="area_side_m" type="number" min="50" max="20000" step="any" placeholder="按 64 AP/km² 自动计算"></label>
+              <label>导频 SNR (dB)<input name="pilot_snr_db" type="number" min="-20" max="60" step="any" value="4" required></label>
+              <label>包 / UE / 时隙<input name="arrival_rate" type="number" min="0" max="10" step="any" value="0.8" required></label>
+              <label class="full">区域边长（m）<input name="area_side_m" type="number" min="50" max="20000" step="any" placeholder="自动 · 64 AP/km²"></label>
             </div>
           </details>
-          <button type="submit" id="start" class="primary">运行仿真</button>
-          <p id="run-state" class="run-state" role="status" aria-live="polite"></p>
-        </form>
-      </aside>
-
-      <div id="workspace" class="workspace" aria-busy="false">
-        <div id="placeholder" class="panel placeholder">
-          <h2>场景结果</h2>
-          <p>运行仿真后可查看系统吞吐、终端低分位速率、队列时延和丢包情况。</p>
+          <details><summary>截止交付统计 <svg aria-hidden="true"><use href="./icons.svg#chevron-down"></use></svg></summary>
+            <div class="fields">
+              <label>预热时隙<input name="warmup_slots" type="number" min="0" max="4999" value="200" required></label>
+              <label>时限（ms）<input name="deadline_slots" type="number" min="0" max="5000" value="100" required></label>
+            </div>
+            <p class="muted" id="window"></p>
+          </details>
+          <button type="button" id="import" class="plain"><svg aria-hidden="true"><use href="./icons.svg#upload"></use></svg>载入实验配置</button>
+          <input id="file" type="file" accept=".json,application/json" hidden>
         </div>
-
-        <section id="results" class="results" aria-label="场景结果" hidden>
-          <div class="run-heading">
-            <h2>场景结果</h2>
-            <p id="scenario-summary" class="mono"></p>
-          </div>
-          <div class="metrics" aria-label="主要指标">
-            <article class="panel metric"><h3>系统有效吞吐</h3><p><output id="goodput">—</output> <span>Mbps</span></p></article>
-            <article class="panel metric"><h3>终端吞吐 P5</h3><p><output id="p5">—</output> <span>Mbps</span></p></article>
-            <article class="panel metric"><h3>包时延 P95</h3><p><output id="delay">—</output> <span>ms</span></p></article>
-            <article class="panel metric"><h3>丢包率</h3><p><output id="drops">—</output> <span>%</span></p></article>
-          </div>
-
-          <div class="overview">
-            <section id="topology-section" class="panel chart-panel" aria-labelledby="topology-heading">
-              <div class="panel-heading">
-                <h3 id="topology-heading">接入拓扑</h3>
-                <label class="chart-select">查看服务关联<select id="topology-user" aria-controls="topology"></select></label>
+        <div class="actions">
+          <p id="feedback" role="status"></p>
+          <button id="start" type="submit" class="primary"><svg aria-hidden="true"><use href="./icons.svg#play"></use></svg>运行仿真</button>
+          <button id="compare" type="button"><svg aria-hidden="true"><use href="./icons.svg#git-compare-arrows"></use></svg>对比三种调度</button>
+        </div>
+      </form>
+    </aside>
+    <main id="main">
+      <div class="row intro">
+        <div>
+          <div class="line"><h1 id="name">上行通信实验</h1><span class="tag" id="source">正在加载</span></div>
+          <p id="scenario-summary" class="muted"></p>
+        </div>
+        <div class="tools">
+          <button class="mobile" id="open-sidebar"><svg aria-hidden="true"><use href="./icons.svg#sliders-horizontal"></use></svg>配置实验</button>
+          <button id="snapshot" title="运行参数" aria-label="运行参数" disabled><svg aria-hidden="true"><use href="./icons.svg#clipboard-list"></use></svg><span>运行参数</span></button>
+          <button id="download" disabled><svg aria-hidden="true"><use href="./icons.svg#download"></use></svg>导出结果</button>
+        </div>
+      </div>
+      <div id="message" class="message" role="status" hidden><span id="notice"></span><button class="plain" id="restore">恢复结果参数</button></div>
+      <div class="message" id="progress" hidden role="status"><span id="phase"></span><button class="plain" id="cancel"><svg aria-hidden="true"><use href="./icons.svg#circle-stop"></use></svg>停止</button></div>
+      <div id="empty" role="status">正在读取示例数据…</div>
+      <div id="workspace" hidden>
+        <nav aria-label="结果视图">
+          <button data-tab="overview"><svg aria-hidden="true"><use href="./icons.svg#layout-dashboard"></use></svg>实验总览</button>
+          <button data-tab="comparison"><svg aria-hidden="true"><use href="./icons.svg#chart-column-big"></use></svg>策略对比</button>
+          <button data-tab="terminals"><svg aria-hidden="true"><use href="./icons.svg#users"></use></svg>终端诊断</button>
+          <button data-tab="packets"><svg aria-hidden="true"><use href="./icons.svg#package-open"></use></svg>分组回放</button>
+          <button data-tab="physical"><svg aria-hidden="true"><use href="./icons.svg#activity"></use></svg>链路与性能</button>
+        </nav>
+        <section id="overview" aria-label="实验总览">
+          <div id="metrics" class="metrics"></div>
+          <div class="charts">
+            <section>
+              <div class="row"><h2><svg aria-hidden="true"><use href="./icons.svg#network"></use></svg>接入拓扑</h2><select id="topology-user" aria-label="查看终端的服务关联"></select></div>
+              <canvas class="plot" id="topology" role="img" aria-label="接入点、终端与所选用户的协作连接"></canvas>
+              <div class="legend"><span><i class="ap"></i>接入点</span><span><i class="ue"></i>终端</span><span><i class="link"></i>服务关联</span></div>
+            </section>
+            <section>
+              <div class="row"><h2><svg aria-hidden="true"><use href="./icons.svg#chart-spline"></use></svg>业务趋势</h2>
+                <div class="seg"><button data-mode="queued" aria-pressed="true">队列</button><button data-mode="flow" aria-pressed="false">收发</button></div>
               </div>
-              <canvas id="topology" class="chart" role="img" aria-label="AP、UE 和服务关联的二维位置图"></canvas>
-              <div class="legend"><span><i class="legend-ap"></i>接入点</span><span><i class="legend-ue"></i>终端</span><span id="association-legend"><i class="legend-line"></i>服务关联</span></div>
-            </section>
-            <section id="traffic-section" class="panel chart-panel" aria-labelledby="traffic-heading">
-              <div class="panel-heading"><h3 id="traffic-heading">队列变化</h3><p>时隙末待处理分组</p></div>
-              <canvas id="traffic" class="chart" role="img" aria-label="逐时隙待处理分组数折线图"></canvas>
-              <div class="legend"><span><i class="legend-series"></i>等待重传或调度的分组</span></div>
+              <canvas class="plot" id="traffic" role="img" aria-label="时隙结束时的排队包数"></canvas>
+              <div class="legend" id="traffic-legend"></div>
             </section>
           </div>
-
-          <div class="overview details">
-            <section class="panel detail-panel" aria-labelledby="delivery-heading">
-              <h3 id="delivery-heading">分组交付</h3>
-              <dl id="delivery-details" class="detail-list"></dl>
-            </section>
-            <section class="panel detail-panel" aria-labelledby="runtime-heading">
-              <h3 id="runtime-heading">仿真开销</h3>
-              <dl id="runtime-details" class="detail-list"></dl>
-            </section>
-          </div>
-
-          <section id="calibration-section" class="panel chart-panel" aria-labelledby="calibration-heading" hidden>
-            <div class="panel-heading"><h3 id="calibration-heading">OFDM 链路校准</h3><p id="calibration-caption"></p></div>
-            <canvas id="calibration" class="chart calibration-chart" role="img" aria-label="OFDM 信噪比与分组错误率校准曲线"></canvas>
-            <div class="legend"><span><i class="legend-series"></i>校准点</span><span id="validation-legend"><i class="legend-validation"></i>独立验证点</span></div>
+          <section class="band">
+            <div class="row"><h2><svg aria-hidden="true"><use href="./icons.svg#blocks"></use></svg>分组去向</h2><span id="arrivals" class="muted"></span></div>
+            <div class="stacked" id="breakdown"></div><div id="distribution"></div>
+            <div class="deadline" id="deadline"></div>
           </section>
-
-          <section id="replay-section" class="panel detail-panel" aria-labelledby="replay-heading" hidden>
-            <div class="panel-heading">
-              <h3 id="replay-heading">分组回放</h3>
-              <label class="chart-select">分组筛选<select id="replay-packet" aria-controls="replay-rows"></select></label>
-            </div>
-            <p id="replay-note" class="muted"></p>
-            <div class="table-wrap">
-              <table aria-labelledby="replay-heading">
-                <thead><tr><th scope="col">时隙</th><th scope="col">终端</th><th scope="col">分组</th><th scope="col">状态</th><th scope="col">资源块</th><th scope="col">尝试序号</th></tr></thead>
-                <tbody id="replay-rows"></tbody>
-              </table>
-            </div>
-          </section>
+          <section id="reference" class="band" hidden><h2>作品集基准核对</h2><div id="archive"></div></section>
+        </section>
+        <section id="comparison" hidden>
+          <div class="row section-title"><h2>同场景调度对比</h2><button id="rerun"><svg aria-hidden="true"><use href="./icons.svg#git-compare-arrows"></use></svg>运行对比</button></div>
+          <p id="paired" class="muted"></p>
+          <div id="comparison-content"></div>
+        </section>
+        <section id="terminals" hidden>
+          <div id="fairness" class="metrics"></div>
+          <div class="row section-title"><h2>终端服务明细</h2><select id="sort" aria-label="终端排序"><option value="throughput_mbps">低吞吐优先</option><option value="max_wait_slots">长等待优先</option><option value="csi_nmse">高误差优先</option><option value="ue">按终端编号</option></select></div>
+          <div id="user-list"></div>
+        </section>
+        <section id="packets" hidden>
+          <div class="row section-title"><h2>分组生命周期</h2><select id="outcome" aria-label="分组结局"></select></div>
+          <p class="muted" id="sample"></p><div id="packet-list"></div>
+        </section>
+        <section id="physical" hidden>
+          <div class="row section-title"><h2>OFDM 链路校准</h2><span class="muted" id="calibration-note"></span></div>
+          <canvas id="calibration" class="plot" role="img" aria-label="信干噪比与误块率校准曲线"></canvas>
+          <div class="legend"><span><i class="ap"></i>校准点</span><span><i class="validation"></i>独立验证点</span></div>
+          <div class="columns"><section><h2>接收与发射</h2><dl id="radio"></dl></section><section><h2>计算开销</h2><dl id="runtime"></dl></section></div>
         </section>
       </div>
-    </div>
-  </main>
+    </main>
+  </div>
+  <dialog id="modal" aria-labelledby="modal-title">
+    <div class="row"><h2 id="modal-title"></h2><button class="plain" aria-label="关闭" id="dismiss"><svg aria-hidden="true"><use href="./icons.svg#x"></use></svg></button></div>
+    <div id="modal-body"></div>
+  </dialog>
 </body>
 </html>

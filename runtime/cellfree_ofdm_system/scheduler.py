@@ -21,6 +21,12 @@ def proportional_fair(available: np.ndarray, priority: np.ndarray, limit: int) -
     return candidates[order[:limit]]
 
 
+def protect_waiting_users(priority: np.ndarray, denied: np.ndarray, threshold: int) -> np.ndarray:
+    """Serve the longest waiters first from their threshold-th eligible slot."""
+    # Above the maximum PF score, ties retain the stable user ordering.
+    return np.where(denied + 1 >= threshold, priority.max() + 1.0 + denied, priority)
+
+
 def _certified_max_min(coupling: np.ndarray, thermal: np.ndarray, identity: np.ndarray) -> np.ndarray | None:
     """Solve the capped positive system and verify matching SINR bounds."""
     scale = max(float(coupling.max()), float(thermal.max()))

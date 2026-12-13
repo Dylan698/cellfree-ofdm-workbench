@@ -36,8 +36,9 @@
       border-radius: 13px;
     }
     .eyebrow { margin: 0 0 9px; color: var(--accent); font-size: .87rem; font-weight: 700; }
-    h1 { max-width: 20ch; font-size: clamp(2rem, 5vw, 3.8rem); line-height: 1.14; letter-spacing: -.04em; }
-    h2 { font-size: clamp(1.45rem, 3.3vw, 2.3rem); line-height: 1.24; letter-spacing: -.025em; }
+    h1 { font-size: 2.6rem; line-height: 1.2; }
+    h2 { font-size: 2rem; line-height: 1.24; }
+    .print-link { display: none; }
     h3 { font-size: 1rem; line-height: 1.4; }
     .lede { max-width: 66ch; margin: 12px 0 0; color: var(--muted); }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 17px; }
@@ -59,15 +60,17 @@
     .experiment { margin: 5px 0 0; color: var(--muted); font-size: .83rem; }
     .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 10px 0 0; }
     .stats dt { color: var(--muted); font-size: .75rem; }
-    .stats dd { color: var(--accent); font-size: clamp(1.08rem, 2.1vw, 1.4rem); font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.3; }
+    .stats dd { color: var(--accent); font-size: 1.2rem; font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.3; }
     .stats small { display: block; font-size: .64em; font-weight: 600; }
-    .time { margin: 7px 0 0; color: var(--accent); font-size: clamp(1.12rem, 2.5vw, 1.6rem); font-variant-numeric: tabular-nums; font-weight: 750; line-height: 1.3; }
+    .time { margin: 7px 0 0; color: var(--accent); font-size: 1.36rem; font-variant-numeric: tabular-nums; font-weight: 750; line-height: 1.3; }
     .time span { white-space: nowrap; }
     .explain { margin: 7px 0 0; color: var(--muted); font-size: .83rem; }
     .notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; margin: 19px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
     .notes p { margin: 4px 0 0; color: var(--muted); font-size: .82rem; }
     .sources { margin: 13px 0 0; color: var(--muted); font-size: .74rem; overflow-wrap: anywhere; }
     @media (max-width: 790px) {
+      h1 { font-size: 1.8rem; }
+      h2 { font-size: 1.4rem; }
       main { padding-top: 12px; }
       .evidence { grid-template-columns: minmax(0, 1fr); gap: 14px; }
       .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -93,23 +96,24 @@
       .sheet { margin: 0; padding: 0; border: none; border-radius: 0; }
       .sheet + .sheet { break-before: page; }
       .eyebrow { margin-bottom: 2mm; font-size: 9pt; }
-      h1 { max-width: none; font-size: 30pt; }
+      h1 { max-width: none; font-size: 24pt; }
+      .print-link { display: inline; float: right; }
       h2 { font-size: 20pt; }
       h3 { font-size: 10pt; }
       .lede { margin-top: 2mm; max-width: none; font-size: 9.6pt; }
       .actions { display: none; }
-      .figure-main { max-width: 169mm; margin: 4mm auto 0; }
+      .figure-main { max-width: 157mm; margin: 3mm auto 0; }
       .shot { border-radius: 2mm; }
       .figure-main img { max-height: 152mm; object-fit: contain; }
       figcaption { margin-top: 1.4mm; font-size: 8.3pt; }
       .flow { margin-top: 4mm; }
-      .replay-figure { max-width: 169mm; margin: 4mm auto 0; }
+      .replay-figure { max-width: 150mm; margin: 4mm auto 0; }
       .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3mm; margin-top: 2mm; }
       .steps li { padding-top: 1mm; }
       .steps strong { font-size: 9.3pt; }
       .steps p { margin-top: .5mm; font-size: 8.7pt; }
       .evidence { display: block; margin-top: 3mm; }
-      .evidence figure { max-width: 147mm; margin: 0 auto; }
+      .evidence figure { max-width: 152mm; margin: 0 auto; }
       .result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3mm; margin-top: 3mm; }
       .scale, .solver { margin: 0; padding: 2.5mm; border-radius: 2mm; }
       .stats { gap: 1mm; margin-top: 1.5mm; }
@@ -128,9 +132,9 @@
   <main>
     <section class="sheet" aria-labelledby="project-title">
       <header>
-        <p class="eyebrow">分布式无线通信 · 跨层系统仿真</p>
-        <h1 id="project-title">Cell-Free OFDM<br>上行通信系统</h1>
-        <p class="lede">模拟多接入点协同接收终端上行数据，把导频估计、资源调度、数据解码和业务队列连成一条链路。给不同策略相同的拓扑、信道和到达序列，就能比较它们对吞吐、时延和丢包的影响。</p>
+        <p class="eyebrow">分布式无线通信 · 跨层系统仿真<a class="print-link" href="https://dylan698.github.io/cellfree-ofdm-workbench/demo.html">打开在线实验台</a></p>
+        <h1 id="project-title">Cell-Free OFDM 上行通信系统</h1>
+        <p class="lede">32 个终端同时上传，每毫秒最多安排 16 个发送，怎样减少长时间等待？实验台用相同的拓扑、信道和到达序列，对比轮询、比例公平和带等待保护的调度，追踪每个终端获得的机会与实际交付的分组。</p>
         <nav class="actions" aria-label="演示与下载">
           <a class="primary" href="./demo.html">打开交互演示</a>
           <a href="./cellfree-ofdm-portfolio.pdf" download>下载作品集 PDF</a>
@@ -140,9 +144,9 @@
 
       <figure class="figure-main">
         <a class="shot" href="./media/dashboard-overview.png" aria-label="查看默认场景截图原图">
-          <img src="./media/dashboard-overview.png" width="2880" height="2004" alt="交互仿真实验台的默认场景，显示场景参数、拓扑、吞吐、时延、丢包与逐时隙统计。">
+          <img src="./media/dashboard-overview.png" width="2720" height="1980" alt="64 个接入点和 32 个终端的资源受限实验。系统吞吐为 1.750 Mbit/s，1 个活跃终端未获调度。">
         </a>
-        <figcaption><strong>默认场景实测截图</strong>　16 个接入点（AP）与 8 个终端（UE），6 个逻辑资源块，轮询调度与等功率，种子 2026。运行 160 个时隙。</figcaption>
+        <figcaption><strong>资源受限实验</strong>　64 个接入点（AP）、32 个终端（UE），比例公平调度、等功率，种子 32000。500 个时隙中有 1 个活跃终端始终未获调度。</figcaption>
       </figure>
 
       <section class="flow" aria-labelledby="flow-title">
@@ -150,15 +154,15 @@
         <ol class="steps">
           <li><strong>分组到达</strong><p>按终端生成泊松业务，把待发送分组放入队列。</p></li>
           <li><strong>观测信道</strong><p>模拟导频复用与 LMMSE 信道估计，关联服务接入点。</p></li>
-          <li><strong>分配资源</strong><p>使用估计信道选择用户并控制功率，支持轮询、比例公平和组内 Max-min。</p></li>
+          <li><strong>分配资源</strong><p>根据调度策略选择终端，采用等功率或组内 Max-min 功控。</p></li>
           <li><strong>解码与重传</strong><p>以真实信道评分，用 OFDM 校准曲线计算解码概率，更新队列与丢包。</p></li>
         </ol>
       </section>
       <figure class="replay-figure">
         <a class="shot" href="./media/replay-detail.png" aria-label="查看分组级回放截图原图">
-          <img src="./media/replay-detail.png" width="2142" height="606" alt="分组事件逐时隙回放，显示终端 UE 2 的分组先到达、首次解码失败，随后重传成功。">
+          <img src="./media/replay-detail.png" width="2084" height="776" alt="终端 UE 126 的第 16 号分组从时隙 16 到达到时隙 24 重传成功的全过程。">
         </a>
-        <figcaption><strong>分组回放</strong>　默认场景下，UE 2 的分组 1 在时隙 2 入队，首次解码失败，随后在时隙 3 重传成功。</figcaption>
+        <figcaption><strong>压力基准的分组回放</strong>　UE 126 的 16 号包在时隙 16 到达，时隙 23 首次发送失败，时隙 24 重传成功。含首尾时隙，交付用时 9 ms。</figcaption>
       </figure>
     </section>
 
@@ -168,9 +172,9 @@
       <div class="evidence">
         <figure>
           <a class="shot" href="./media/dashboard-large.png" aria-label="查看大规模压力场景截图原图">
-            <img src="./media/dashboard-large.png" width="2880" height="2686" alt="256 AP、128 UE 的大规模压力场景截图，显示接入点分布和系统层指标。">
+            <img src="./media/dashboard-large.png" width="2720" height="2538" alt="256 AP、128 UE 压力实验，单次运行结果与同一随机种子的归档指标一致。">
           </a>
-          <figcaption><strong>压力场景实测截图</strong>　256 AP / 128 UE，32 个逻辑资源块，导频 SNR 4 dB，种子 32000。单次运行 160 个时隙，吞吐 10.106 Mbit/s。</figcaption>
+          <figcaption><strong>压力基准复现</strong>　256 AP / 128 UE，32 个资源块，导频信噪比 4 dB，种子 32000。单次运行 200 个时隙，吞吐 10.130 Mbit/s，与同一种子的归档值一致。</figcaption>
         </figure>
 
         <div class="result-grid">

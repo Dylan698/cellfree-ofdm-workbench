@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import random
 from collections import deque
 from dataclasses import asdict, dataclass
 from time import perf_counter
@@ -12,7 +13,7 @@ import numpy as np
 
 from .channel import Channel, create_topology, score_resource
 from .link import load_calibration
-from .scheduler import max_min_power, proportional_fair, round_robin
+from .scheduler import max_min_power, proportional_fair, protect_waiting_users, round_robin
 
 
 @dataclass(frozen=True)
@@ -33,6 +34,9 @@ class SimulationConfig:
     max_attempts: int = 4
     trace_limit: int = 100
     area_side_m: float | None = None
+    wait_threshold: int = 16
+    warmup_slots: int = 0
+    deadline_slots: int = 0
 
     def __post_init__(self) -> None:
         limits = {
@@ -40,6 +44,7 @@ class SimulationConfig:
             "n_slots": (1, 5000), "n_rbs": (1, 64), "max_users_per_rb": (1, 8),
             "pilot_count": (1, 512), "seed": (0, 2**32 - 1),
             "queue_capacity": (1, 1000), "max_attempts": (1, 16), "trace_limit": (0, 2000),
+            "wait_threshold": (1, 5000), "warmup_slots": (0, 4999), "deadline_slots": (0, 5000),
         }
         for name, (lower, upper) in limits.items():
             value = getattr(self, name)
@@ -52,26 +57,89 @@ class SimulationConfig:
         side = self.area_side_m
         if side is not None and (isinstance(side, bool) or not isinstance(side, (int, float)) or not 50 <= side <= 20_000):
             raise ValueError("area_side_m 必须在 50 到 20000 米之间")
-        if self.scheduler not in ("round_robin", "proportional_fair"):
-            raise ValueError("scheduler 必须为 round_robin 或 proportional_fair")
+        if self.warmup_slots + max(1, self.deadline_slots) > self.n_slots:
+            raise ValueError("预热后必须至少留出一个完整交付时限。请增加时隙数或缩短预热和交付时限。")
+        if self.scheduler not in ("round_robin", "proportional_fair", "protected_pf"):
+            raise ValueError("scheduler 必须为 round_robin、proportional_fair 或 protected_pf")
         if self.power_policy not in ("equal", "max_min", "max_min_fast"):
             raise ValueError("power_policy 必须为 equal、max_min 或 max_min_fast")
 
 
-@dataclass
+@dataclass(slots=True)
 class Packet:
     sequence: int
     arrival_slot: int
     attempts: int = 0
+    history: list[dict] | None = None
 
 
-def trace_event(trace: list[dict], limit: int, slot: int, user: int, packet: Packet, event: str, **details) -> None:
-    if len(trace) < limit:
-        trace.append({"slot": slot, "ue": user, "packet": packet.sequence, "event": event, **details})
+class _TraceSampler:
+    """Keep complete histories by outcome, independent of the radio and traffic RNGs."""
+
+    def __init__(self, config: SimulationConfig, legacy: bool):
+        self.limit = config.trace_limit
+        self.legacy = legacy
+        self.prefix: list[dict] = []
+        self.rng = random.Random(config.seed)
+        self.counts = dict.fromkeys(("direct", "retried", "drop_attempts", "drop_queue"), 0)
+        self.samples: dict[str, list[list[dict]]] = {key: [] for key in self.counts}
+
+    def record(self, slot: int, user: int, packet: Packet, event: str, **details) -> None:
+        if self.legacy:
+            if len(self.prefix) < self.limit:
+                self.prefix.append({"slot": slot, "ue": user, "packet": packet.sequence, "event": event, **details})
+            return
+        if event == "arrival":
+            return
+        terminal = event in ("delivered", "drop_attempts", "drop_queue")
+        if terminal:
+            outcome = ("direct" if packet.attempts == 1 else "retried") if event == "delivered" else event
+            self.counts[outcome] += 1
+        if self.limit < 2:
+            return
+        if terminal:
+            # Reservoir sampling avoids filling the trace with the earliest slots.
+            bucket = self.samples[outcome]
+            capacity = self.limit // 2
+            index = len(bucket) if len(bucket) < capacity else self.rng.randrange(self.counts[outcome])
+            if index >= capacity:
+                return
+        if packet.history is None:
+            packet.history = [{"slot": packet.arrival_slot, "ue": user, "packet": packet.sequence, "event": "arrival"}]
+        packet.history.append({"slot": slot, "ue": user, "packet": packet.sequence, "event": event, **details})
+        if terminal:
+            if index == len(bucket):
+                bucket.append(packet.history)
+            else:
+                bucket[index] = packet.history
+
+    def finish(self) -> tuple[list[dict], dict]:
+        if self.legacy:
+            return self.prefix, {}
+        selected = dict.fromkeys(self.samples, 0)
+        events = []
+        # Draw one packet per outcome per pass, never cutting a history in half.
+        for index in range(max(map(len, self.samples.values()))):
+            for outcome, bucket in self.samples.items():
+                if index < len(bucket) and len(events) + len(bucket[index]) <= self.limit:
+                    events.extend(bucket[index])
+                    selected[outcome] += 1
+        events.sort(key=lambda row: (row["slot"], row.get("rb", -1), row["ue"], row["packet"]))
+        sampled = sum(selected.values())
+        completed = sum(self.counts.values())
+        return events, {
+            "sampled_packets": sampled, "completed_packets": completed,
+            "event_count": len(events), "limit": self.limit, "truncated": sampled < completed,
+            "outcomes": selected,
+        }
 
 
-def run_simulation(config: SimulationConfig) -> dict:
+def run_simulation(config: SimulationConfig, *, schema_version: int = 2) -> dict:
     """Run a fixed number of 1 ms slots with a fixed calibrated transport block per grant."""
+    if type(schema_version) is not int or schema_version not in (1, 2):
+        raise ValueError("不支持的仿真结果版本。")
+    if schema_version == 1 and (config.scheduler == "protected_pf" or config.warmup_slots or config.deadline_slots):
+        raise ValueError("等待保护和按时交付统计需要使用新版仿真结果。")
     started = perf_counter()
     topology_seed, channel_seed, arrivals_seed, decoding_seed = [
         int(seed.generate_state(1)[0]) for seed in np.random.SeedSequence(config.seed).spawn(4)
@@ -89,7 +157,15 @@ def run_simulation(config: SimulationConfig) -> dict:
     delay_samples: list[int] = []
     decision_samples: list[float] = []
     slots: list[dict] = []
-    trace: list[dict] = []
+    sampler = _TraceSampler(config, legacy=schema_version == 1)
+    grants = np.zeros(config.n_ues, dtype=int)
+    eligible = np.zeros_like(grants)
+    denied = np.zeros_like(grants)
+    max_wait = np.zeros_like(grants)
+    user_error = np.zeros(config.n_ues)
+    user_power = np.zeros(config.n_ues)
+    cohort_arrivals = deadline_delivered = 0
+    last_cohort_slot = config.n_slots - config.deadline_slots
     cursor = 0
     attempts = retransmissions = queue_overflows = exhausted_retries = 0
     sinr_total_db = tx_power_total = csi_error_power = channel_power = 0.0
@@ -103,26 +179,35 @@ def run_simulation(config: SimulationConfig) -> dict:
         estimation_error = estimated - true
         csi_error_power += float(np.vdot(estimation_error, estimation_error).real)
         channel_power += float(np.vdot(true, true).real)
+        user_error += np.sum(np.abs(estimation_error) ** 2, axis=0)
+        user_power += np.sum(np.abs(true) ** 2, axis=0)
+        # Slot of arrival counts as one. Only admit packets with a full deadline
+        # of follow-up, while continuing the same offered load until the end.
+        if config.deadline_slots and config.warmup_slots <= slot <= last_cohort_slot:
+            cohort_arrivals += int(arrivals.sum())
         for user in np.flatnonzero(arrivals):
             for _ in range(arrivals[user]):
                 packet = Packet(int(packet_counts[user]), slot)
                 packet_counts[user] += 1
-                trace_event(trace, config.trace_limit, slot, int(user), packet, "arrival")
+                sampler.record(slot, int(user), packet, "arrival")
                 if len(queues[user]) < config.queue_capacity:
                     queues[user].append(packet)
                 else:
                     dropped[user] += 1
                     queue_overflows += 1
-                    trace_event(trace, config.trace_limit, slot, int(user), packet, "drop_queue")
+                    sampler.record(slot, int(user), packet, "drop_queue")
 
         available = np.array([bool(queue) for queue in queues])
+        eligible += available
         slot_delivered = np.zeros(config.n_ues, dtype=int)
         slot_attempts = 0
         decision_time = 0.0
-        if config.scheduler == "proportional_fair" and available.any():
+        if config.scheduler != "round_robin" and available.any():
             decision_start = perf_counter()
             signal = np.sum(np.abs(estimated * topology.association) ** 2, axis=0) / channel.noise_power
             priority = (1.0 - calibration.bler(signal)) / service_average
+            if config.scheduler == "protected_pf":
+                priority = protect_waiting_users(priority, denied, config.wait_threshold)
             decision_time += perf_counter() - decision_start
 
         for rb in range(config.n_rbs):
@@ -144,6 +229,7 @@ def run_simulation(config: SimulationConfig) -> dict:
                 powers = np.ones(len(users))
             decision_time += perf_counter() - decision_start
 
+            grants[users] += 1
             sinr = score_resource(estimated, true, topology.association, users, powers, channel.noise_power)
             succeeded = decode_draws[rb, users] >= calibration.bler(sinr)
             sinr_db = 10 * np.log10(np.maximum(sinr, 1e-15))
@@ -155,20 +241,26 @@ def run_simulation(config: SimulationConfig) -> dict:
                 packet = queues[user][0]
                 retransmissions += packet.attempts > 0
                 packet.attempts += 1
-                trace_event(trace, config.trace_limit, slot, user, packet, "attempt", rb=rb, attempt=packet.attempts, sinr_db=float(sinr_db[index]))
+                sampler.record(slot, user, packet, "attempt", rb=rb, attempt=packet.attempts, sinr_db=float(sinr_db[index]))
                 if succeeded[index]:
                     queues[user].popleft()
                     slot_delivered[user] += 1
-                    delay_samples.append(slot - packet.arrival_slot + 1)
-                    trace_event(trace, config.trace_limit, slot, user, packet, "delivered", rb=rb, attempt=packet.attempts)
+                    delay = slot - packet.arrival_slot + 1
+                    delay_samples.append(delay)
+                    if delay <= config.deadline_slots and config.warmup_slots <= packet.arrival_slot <= last_cohort_slot:
+                        deadline_delivered += 1
+                    sampler.record(slot, user, packet, "delivered", rb=rb, attempt=packet.attempts)
                 elif packet.attempts == config.max_attempts:
                     queues[user].popleft()
                     dropped[user] += 1
                     exhausted_retries += 1
-                    trace_event(trace, config.trace_limit, slot, user, packet, "drop_attempts", rb=rb, attempt=packet.attempts)
+                    sampler.record(slot, user, packet, "drop_attempts", rb=rb, attempt=packet.attempts)
                 else:
-                    trace_event(trace, config.trace_limit, slot, user, packet, "retry", rb=rb, attempt=packet.attempts)
+                    sampler.record(slot, user, packet, "retry", rb=rb, attempt=packet.attempts)
 
+        # The remaining available users were backlogged but not granted a slot.
+        denied = np.where(available, denied + 1, 0)
+        np.maximum(max_wait, denied, out=max_wait)
         # EWMA of useful service maintains fairness across idle and backlogged slots.
         service_average = np.maximum(0.98 * service_average + 0.02 * slot_delivered, 1e-3)
         decision_samples.append(decision_time * 1000)
@@ -206,8 +298,9 @@ def run_simulation(config: SimulationConfig) -> dict:
         "attempts": attempts,
         "retransmissions": retransmissions,
     }
+    trace, trace_info = sampler.finish()
     result = {
-        "schema_version": 1,
+        "schema_version": schema_version,
         "config": asdict(config),
         "seeds": {"topology": topology_seed, "channel": channel_seed, "arrivals": arrivals_seed, "decoding": decoding_seed},
         "summary": summary,
@@ -225,6 +318,24 @@ def run_simulation(config: SimulationConfig) -> dict:
         "calibration": calibration.to_dict(),
         "trace": trace,
     }
+    if schema_version == 1:
+        for key in ("wait_threshold", "warmup_slots", "deadline_slots"):
+            del result["config"][key]
+    else:
+        nmse = np.divide(user_error, user_power, out=np.zeros_like(user_error), where=user_power > 0)
+        result["trace_info"] = trace_info
+        for user, row in enumerate(result["users"]):
+            row.update(grants=int(grants[user]), eligible_slots=int(eligible[user]),
+                       max_wait_slots=int(max_wait[user]), csi_nmse=float(nmse[user]))
+        summary.update(
+            zero_grant_users=int(np.count_nonzero((eligible > 0) & (grants == 0))),
+            zero_delivery_users=int(np.count_nonzero((eligible > 0) & (delivered == 0))),
+            jain_index=delivered_total ** 2 / (config.n_ues * int(delivered @ delivered)) if delivered_total else None,
+            user_nmse_p95=float(np.percentile(nmse, 95)),
+            cohort_arrivals=cohort_arrivals,
+            deadline_delivered=deadline_delivered,
+            deadline_rate=deadline_delivered / cohort_arrivals if cohort_arrivals else None,
+        )
     encoded = json.dumps(result, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
     result["fingerprint"] = hashlib.sha256(encoded).hexdigest()
     p50, p95, p99 = np.percentile(decision_samples, (50, 95, 99))
